@@ -3,6 +3,7 @@ import { html, nothing } from "lit";
 import {
   mdiBottleSodaClassicOutline,
   mdiBreadSliceOutline,
+  mdiCameraOutline,
   mdiCarrot,
   mdiCheese,
   mdiCookieOutline,
@@ -70,3 +71,30 @@ export const showDatePicker = (input: HTMLInputElement) => {
     // iOS already opens its picker for the tap on the input itself.
   }
 };
+
+/**
+ * A product thumbnail that takes a photo when tapped. The file input lets the phone
+ * offer its camera or its photo library.
+ */
+export const photoThumb = (
+  product: Pick<Product, "name" | "image_url" | "category"> | undefined,
+  size: number,
+  onPhoto: (file: File) => void,
+  busy = false,
+) =>
+  html`<label class="photo-pick ${busy ? "busy" : ""}">
+    ${thumb(product as Product | undefined, size)}
+    <span class="photo-badge" aria-hidden="true">${icon(mdiCameraOutline)}</span>
+    <input
+      type="file"
+      accept="image/*"
+      aria-label=${product?.image_url ? "Change photo" : "Add photo"}
+      ?disabled=${busy}
+      @change=${(ev: Event) => {
+        const input = ev.target as HTMLInputElement;
+        const file = input.files?.[0];
+        input.value = "";
+        if (file) onPhoto(file);
+      }}
+    />
+  </label>`;

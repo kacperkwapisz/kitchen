@@ -20,12 +20,14 @@ import {
   findAddEvents,
   lookupBarcode,
   readDate,
+  setProductPhoto,
   suggestExpiry,
   undoEvent,
   updateProduct,
 } from "../api";
 import "../components/sheet";
-import { showDatePicker, thumb } from "../components/parts";
+import { jpegDataUrl, productPhoto } from "../photo";
+import { photoThumb, showDatePicker } from "../components/parts";
 import { toast } from "../components/toast";
 import {
   addDays,
@@ -70,6 +72,8 @@ interface Draft {
   originalName?: string;
   name: string;
   imageUrl?: string;
+  /** A photo the user took, as a JPEG data URL; saved once the product exists. */
+  ownPhoto?: string;
   category?: string;
   detail?: string;
   location: Location;
@@ -424,6 +428,15 @@ export class KitchenAddFlow extends LitElement {
     if (value && value !== this.expires()) this.patch({ choice: "picked", picked: value });
   }
 
+  private async onProductPhoto(file: File) {
+    try {
+      const photo = await productPhoto(file);
+      if (this.draft) this.patch({ ownPhoto: photo });
+    } catch {
+      this.error = "Couldn't open that photo. Try another one.";
+    }
+  }
+
   private async onPhoto(ev: Event) {
     const input = ev.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -490,9 +503,19 @@ export class KitchenAddFlow extends LitElement {
         expires: this.expires(),
       });
       localStorage.setItem(LAST_LOCATION, d.location);
+      let photoFailed = false;
+      if (d.ownPhoto) {
+        try {
+          await setProductPhoto(this.hass, product.id, d.ownPhoto);
+        } catch {
+          photoFailed = true;
+        }
+      }
       haptic("success");
       const count = packages.length;
-      const message = `Added ${count > 1 ? `${count} × ` : ""}${product.name} to ${locationPhrase(d.location)}`;
+      const message =
+        `Added ${count > 1 ? `${count} × ` : ""}${product.name} to ${locationPhrase(d.location)}` +
+        (photoFailed ? ". The photo didn't save; add it from the package." : "");
       const hass = this.hass;
       const undo = this.undoAction(() => findAddEvents(hass, packages));
       if (d.barcode && !externalBus(this.hass)) {
@@ -650,7 +673,7 @@ export class KitchenAddFlow extends LitElement {
             : undefined;
     const productForThumb = {
       name: d.name,
-      image_url: d.imageUrl ?? null,
+      image_url: d.ownPhoto ?? d.imageUrl ?? null,
       category: d.category ?? null,
     } as Product;
 
@@ -671,7 +694,7 @@ export class KitchenAddFlow extends LitElement {
         <div class="product">
           ${d.loading
             ? html`<div class="thumb big skeleton"></div>`
-            : thumb(productForThumb, 64)}
+            : photoThumb(productForThumb, 64, (file) => this.onProductPhoto(file))}
           <div class="product-text">
             <div class="field">
               <label for="name">Name</label>
@@ -697,9 +720,9 @@ export class KitchenAddFlow extends LitElement {
               ${d.loading
                 ? html`<span class="skeleton-line"></span>`
                 : d.lookupFailed
-                  ? "Lookup failed. Type the name yourself."
+                  ? "Lookup failed. Type the name and tap the picture to add a photo."
                   : d.barcode && source === "none"
-                    ? "Not found in the product databases. Type the name."
+                    ? "Not found in the product databases. Type the name and tap the picture to add a photo."
                     : [d.detail, sourceText].filter(Boolean).join(". ")}
             </p>
           </div>
@@ -903,11 +926,12 @@ export class KitchenAddFlow extends LitElement {
         gap: var(--kc-space-4);
         align-items: flex-start;
       }
-      .product > .thumb {
+      .product > .thumb,
+      .product > .photo-pick {
         margin-top: 20px;
       }
       /* Show the whole package here: this is where people check the scan found the right one. */
-      .product > .thumb img {
+      .product .thumb img {
         object-fit: contain;
       }
       /* Known names still come up while typing; Chrome's extra arrow only adds noise. */
@@ -1025,16 +1049,9 @@ export class KitchenAddFlow extends LitElement {
   ];
 }
 
-/** A photo as base64 JPEG, at most 1600 px on its long side. */
+/** A photo for reading its date, as base64 JPEG. */
 const jpegBase64 = async (file: File): Promise<string> => {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const url = canvas.toDataURL("image/jpeg", 0.85);
+  const url = await jpegDataUrl(file, 1600);
   return url.slice(url.indexOf(",") + 1);
 };
 

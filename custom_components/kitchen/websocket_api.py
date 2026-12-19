@@ -124,6 +124,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_suggest_expiry,
         ws_add,
         ws_update_product,
+        ws_set_photo,
         ws_consume,
         ws_discard,
         ws_move,
@@ -319,6 +320,39 @@ def ws_update_product(
 
 @websocket_api.websocket_command(
     {
+        probatio.Required("type"): "kitchen/set_photo",
+        probatio.Required("product_id"): cv.string,
+        probatio.Required("image"): cv.string,
+    }
+)
+@kitchen_command
+async def ws_set_photo(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    manager: KitchenManager,
+) -> None:
+    """Store a photo of a product and use it as the product's image."""
+    data = _decode_image(msg["image"])
+    product = await manager.async_set_photo(msg["product_id"], data)
+    connection.send_result(msg["id"], {"product": product.to_dict()})
+
+
+def _decode_image(image: str) -> bytes:
+    """Decode a base64 image or `data:` URL."""
+    if image.startswith("data:"):
+        image = image.partition(",")[2]
+    try:
+        data = base64.b64decode(image, validate=True)
+    except (binascii.Error, ValueError) as err:
+        raise ValueError("image is not valid base64") from err
+    if not data or len(data) > MAX_IMAGE_BYTES:
+        raise ValueError("image is empty or too large")
+    return data
+
+
+@websocket_api.websocket_command(
+    {
         probatio.Required("type"): "kitchen/consume",
         probatio.Required("package_id"): cv.string,
         probatio.Optional("amount"): POSITIVE,
@@ -469,14 +503,6 @@ async def ws_read_date(
     """Read the printed date from a photo with AI Task."""
     if manager.ai_task_entity is None:
         raise NotConfiguredError
-    image = msg["image"]
-    if image.startswith("data:"):
-        image = image.partition(",")[2]
-    try:
-        data = base64.b64decode(image, validate=True)
-    except (binascii.Error, ValueError) as err:
-        raise ValueError("image is not valid base64") from err
-    if not data or len(data) > MAX_IMAGE_BYTES:
-        raise ValueError("image is empty or too large")
+    data = _decode_image(msg["image"])
     result = await manager.async_read_date(data, msg.get("product_name"))
     connection.send_result(msg["id"], result)

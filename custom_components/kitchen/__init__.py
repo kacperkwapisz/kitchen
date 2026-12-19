@@ -12,6 +12,7 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
 from .const import CONF_SHOPPING_LIST, DOMAIN, SIGNAL_UPDATED
+from .images import KitchenImageView
 from .manager import KitchenManager
 from .panel import async_register_frontend, async_unregister_frontend
 from .services import async_setup_services
@@ -31,6 +32,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register Kitchen's actions and WebSocket commands."""
     async_setup_services(hass)
     async_register_websocket_commands(hass)
+    hass.http.register_view(KitchenImageView)
     return True
 
 

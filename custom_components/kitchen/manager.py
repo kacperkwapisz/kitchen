@@ -34,6 +34,7 @@ from .const import (
     GITHUB_URL,
     SIGNAL_UPDATED,
 )
+from .images import async_delete_photo, async_save_photo, is_kitchen_image
 from .lookup import ProductInfo, ProductLookup, ProductLookupError, normalize_barcode
 from .model import KEEP, Inventory, Location, Package, Product, ProductSource
 from .photos import async_temporary_photo
@@ -446,9 +447,20 @@ class KitchenManager:
     @callback
     def async_update_product(self, product_id: str, **changes: Any) -> Product:
         """Change a product's name, image, category or unit."""
+        old_image = self.inventory.get_product(product_id).image_url
         product = self.inventory.update_product(product_id, **changes)
         self._async_changed()
+        if product.image_url != old_image and is_kitchen_image(old_image):
+            self.hass.async_create_task(
+                async_delete_photo(self.hass, old_image), "kitchen delete photo"
+            )
         return product
+
+    async def async_set_photo(self, product_id: str, data: bytes) -> Product:
+        """Store a photo the household took and make it the product's image."""
+        self.inventory.get_product(product_id)
+        url = await async_save_photo(self.hass, data)
+        return self.async_update_product(product_id, image_url=url)
 
     @callback
     def async_consume(

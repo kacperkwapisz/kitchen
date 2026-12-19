@@ -27,6 +27,7 @@ wrong type, an unknown location, an amount of 0) come back as Home Assistant's o
 | `kitchen/suggest_expiry` | `product_id` **or** `category`, `location` | `{expires: date \| null, shelf_life_days: int \| null, basis: "learned" \| "category" \| "none"}`; `category` uses the product's category (see Categories). Send `category` for a first scan, before the product exists |
 | `kitchen/add` | `product_id` **or** `product` (`{name, barcode?, image_url?, category?, unit?}`, a `Suggestion` works as is), `location`, `quantity` (default 1), `count` (default 1, max 100, how many identical packages), `expires?`, `opened?` | `{product: Product, packages: Package[]}`. A `product` whose barcode Kitchen already knows reuses that product; a new one gets `source` from the lookup that suggested it. A date sent here teaches Kitchen the product's shelf life |
 | `kitchen/update_product` | `product_id`, `name?`, `image_url?`, `category?`, `unit?` | `{product}` |
+| `kitchen/set_photo` | `product_id`, `image` (base64 JPEG or a `data:` URL; at most 2 MB) | `{product}`. Kitchen stores the photo in `.storage/kitchen_images` (so backups include it) and sets `image_url` to `/api/kitchen/images/<random name>.jpg`, served without a login like a camera proxy URL. Replacing or clearing a product's photo deletes the old file |
 | `kitchen/consume` | `package_id`, `amount?` (omitted = all) | `{package: Package \| null, event_id}` |
 | `kitchen/discard` | `package_id` | `{event_id}` |
 | `kitchen/move` | `package_id`, `location` | `{package, event_id}` |

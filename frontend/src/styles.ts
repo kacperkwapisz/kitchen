@@ -343,6 +343,48 @@ export const shared = css`
     display: block;
     background: var(--kc-surface);
   }
+  .photo-pick {
+    position: relative;
+    flex: none;
+    align-self: flex-start;
+    border-radius: var(--kc-radius-m);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .photo-pick input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .photo-pick:focus-within:has(input:focus-visible) {
+    outline: 2px solid var(--kc-primary);
+    outline-offset: 2px;
+  }
+  .photo-pick.busy {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .photo-badge {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--kc-surface);
+    color: var(--kc-text);
+    box-shadow: 0 0 0 1px var(--kc-divider);
+    --mdc-icon-size: 14px;
+  }
+  .photo-badge svg,
+  .photo-badge ha-svg-icon {
+    width: 14px;
+    height: 14px;
+  }
   /* A hairline inside photos, so white packshots keep their edge. */
   .thumb.photo::after {
     content: "";

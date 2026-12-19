@@ -222,6 +222,14 @@ export class MockBackend {
         return { product };
       }
 
+      case "kitchen/set_photo": {
+        // The real backend stores the file and serves it; a data URL does here.
+        const product = this.product(msg.product_id);
+        product.image_url = msg.image;
+        this.changed();
+        return { product };
+      }
+
       case "kitchen/consume": {
         const pkg = this.pkg(msg.package_id);
         const before = { ...pkg };
