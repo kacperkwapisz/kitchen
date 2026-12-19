@@ -643,7 +643,12 @@ var H3=Object.defineProperty;var x7=Object.getOwnPropertyDescriptor;var h=(V,H,C
         padding: 0;
         border: none;
         background: transparent;
+        /* clip, not hidden: a hidden box can still be scrolled, and WebKit scrolls
+           it to show the focused close button while the panel is still below the
+           screen, which throws the panel up past its place until the slide ends.
+           hidden stays as the fallback for iOS before 16. */
         overflow: hidden;
+        overflow: clip;
         color: var(--kc-text);
       }
       dialog::backdrop {
@@ -665,6 +670,7 @@ var H3=Object.defineProperty;var x7=Object.getOwnPropertyDescriptor;var h=(V,H,C
         box-shadow: 0 8px 40px rgba(0, 0, 0, 0.24);
         transition: transform ${N0} var(--kc-ease-drawer);
         overflow: hidden;
+        overflow: clip;
         isolation: isolate;
       }
       :host([data-state="open"]) .scrim {
