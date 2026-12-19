@@ -429,6 +429,8 @@ export class KitchenAddFlow extends LitElement {
       category: known?.category ?? undefined,
       pieces: known?.package_quantity ?? 1,
       showPieces: Boolean(known?.package_quantity && isPieces(known)),
+      // Labels belong to the product, so they follow the match; ones set by hand stay.
+      labels: known ? cleanLabels(known.labels) : d.productId ? [] : d.labels,
       location: (known && !this.defaultLocation && this.usualLocation(known)) || d.location,
       suggestion: undefined,
       choice: suggested ? "none" : d.choice,
