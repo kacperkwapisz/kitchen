@@ -45,7 +45,7 @@ non-JPEG download keeps the original link. A photo the household sets clears `im
 `Suggestion`: `{name, brand?, image_url?, category?, location?, quantity_text?, barcode}`. `category` is one
 of Kitchen's categories, mapped from Open Food Facts' `categories_tags` or UPCitemdb's category.
 `location` is where that category usually goes (sweets to the pantry, frozen food to the freezer).
-Lookups are cached for 15 minutes; Kitchen stores a product only when a package of it is added.
+Each database is tried up to three times when it times out or breaks down, but not when it reports a rate limit. Lookups are cached for 15 minutes; Kitchen stores a product only when a package of it is added.
 
 ### Categories
 

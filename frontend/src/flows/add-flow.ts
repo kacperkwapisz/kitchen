@@ -251,7 +251,11 @@ export class KitchenAddFlow extends LitElement {
     this.draft = draft;
     this.error = undefined;
     try {
-      const lookup = await lookupBarcode(this.hass!, code);
+      // A product Kitchen knows needs no lookup, so it can't fail.
+      const local = this.productByBarcode(code);
+      const lookup: LookupResult = local
+        ? { product: local, suggestion: null, source: "kitchen" }
+        : await lookupBarcode(this.hass!, code);
       if (this.draft !== draft) return;
       const { product, suggestion } = lookup;
       const known = product ?? undefined;
@@ -777,7 +781,10 @@ export class KitchenAddFlow extends LitElement {
               ${d.loading
                 ? html`<span class="skeleton-line kc-skeleton"></span>`
                 : d.lookupFailed
-                  ? "Lookup failed. Type the name and tap the picture to add a photo."
+                  ? html`Lookup failed. Type the name and tap the picture to add a photo.
+                      <button type="button" class="link" @click=${() => d.barcode && this.lookup(d.barcode)}>
+                        Try the lookup again
+                      </button>`
                   : d.barcode && source === "none"
                     ? "Not found in the product databases. Type the name and tap the picture to add a photo."
                     : [d.detail, sourceText].filter(Boolean).join(". ")}

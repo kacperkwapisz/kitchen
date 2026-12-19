@@ -359,6 +359,7 @@ class KitchenManager:
             try:
                 info = await self._lookup_client().async_lookup(barcode)
             except ProductLookupError as err:
+                _LOGGER.warning("Couldn't look up barcode %s: %s", barcode, err)
                 raise LookupFailedError(str(err)) from err
             if len(self._lookup_cache) >= LOOKUP_CACHE_SIZE:
                 self._lookup_cache.pop(next(iter(self._lookup_cache)))

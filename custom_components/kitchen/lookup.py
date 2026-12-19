@@ -6,7 +6,9 @@ separate library. The caller passes in its own aiohttp session.
 
 from __future__ import annotations
 
+import asyncio
 import logging
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -17,6 +19,9 @@ _LOGGER = logging.getLogger(__name__)
 OPEN_FOOD_FACTS_URL = "https://world.openfoodfacts.org/api/v3/product/{barcode}"
 UPCITEMDB_URL = "https://api.upcitemdb.com/prod/trial/lookup"
 DEFAULT_TIMEOUT = 10.0
+# Waits before the second and third try of a source that timed out or broke down.
+# A rate limit isn't retried, since asking again only makes it last longer.
+RETRY_DELAYS = (1.0, 2.0)
 
 SOURCE_OPEN_FOOD_FACTS = "open_food_facts"
 SOURCE_UPCITEMDB = "upcitemdb"
@@ -74,6 +79,7 @@ class ProductLookup:
         language: str = "en",
         use_upcitemdb: bool = True,
         timeout: float = DEFAULT_TIMEOUT,
+        retry_delays: tuple[float, ...] | None = None,
     ) -> None:
         """Create a lookup that uses the caller's session."""
         self._session = session
@@ -81,6 +87,7 @@ class ProductLookup:
         self.language = _language(language)
         self.use_upcitemdb = use_upcitemdb
         self._timeout = aiohttp.ClientTimeout(total=timeout)
+        self._retry_delays = RETRY_DELAYS if retry_delays is None else retry_delays
 
     async def async_lookup(self, barcode: str) -> ProductInfo | None:
         """Return the first source's answer, or None when no source knows the code.
@@ -95,7 +102,7 @@ class ProductLookup:
         errors: list[ProductLookupError] = []
         for source in sources:
             try:
-                info = await source(barcode)
+                info = await self._async_try(source, barcode)
             except ProductLookupError as err:
                 _LOGGER.debug("Lookup of %s failed: %s", barcode, err)
                 errors.append(err)
@@ -105,6 +112,24 @@ class ProductLookup:
         if len(errors) == len(sources):
             raise errors[0]
         return None
+
+    async def _async_try(
+        self,
+        source: Callable[[str], Awaitable[ProductInfo | None]],
+        barcode: str,
+    ) -> ProductInfo | None:
+        """Ask one source, trying again after a timeout or a broken answer."""
+        for delay in (*self._retry_delays, None):
+            try:
+                return await source(barcode)
+            except RateLimitedError:
+                raise
+            except ProductLookupError as err:
+                if delay is None:
+                    raise
+                _LOGGER.debug("Lookup of %s failed, trying again: %s", barcode, err)
+                await asyncio.sleep(delay)
+        raise AssertionError("unreachable")
 
     async def _async_get_json(
         self, url: str, params: dict[str, str]

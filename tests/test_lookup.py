@@ -1,11 +1,14 @@
 """Tests for barcode lookups in Open Food Facts and UPCitemdb."""
 
+from typing import Any
+
 import aiohttp
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMocker,
+    AiohttpClientMockResponse,
 )
 
 from custom_components.kitchen.lookup import (
@@ -128,6 +131,47 @@ async def test_one_source_failing_is_a_miss(
     aioclient_mock.get(OFF.format("5900000000000"), exc=TimeoutError)
     aioclient_mock.get(UPC, json={"code": "INVALID_UPC"}, status=400)
     assert await _lookup(hass).async_lookup("5900000000000") is None
+
+
+async def test_retries_a_failing_source(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A source that times out is asked again, up to three times."""
+    answers = [TimeoutError(), aiohttp.ClientError(), None]
+
+    async def flaky(method: str, url: Any, data: Any) -> AiohttpClientMockResponse:
+        if exc := answers.pop(0):
+            raise exc
+        return AiohttpClientMockResponse(method, url, json=HARIBO)
+
+    aioclient_mock.get(OFF.format("4001686301265"), side_effect=flaky)
+    info = await _lookup(hass).async_lookup("4001686301265")
+    assert info is not None
+    assert info.name == "Goldbären"
+    assert len(aioclient_mock.mock_calls) == 3
+
+
+async def test_gives_up_after_three_tries(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """After three failed tries, the next source is asked."""
+    aioclient_mock.get(OFF.format("0016000275287"), exc=TimeoutError)
+    aioclient_mock.get(UPC, json=CHEERIOS)
+    info = await _lookup(hass).async_lookup("0016000275287")
+    assert info is not None
+    assert info.source == "upcitemdb"
+    assert len(aioclient_mock.mock_calls) == 4
+
+
+async def test_rate_limit_is_not_retried(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Asking a rate-limited source again would only make the limit last longer."""
+    aioclient_mock.get(OFF.format("5900000000000"), status=429, text="")
+    aioclient_mock.get(UPC, json={"code": "TOO_FAST"})
+    with pytest.raises(RateLimitedError):
+        await _lookup(hass).async_lookup("5900000000000")
+    assert len(aioclient_mock.mock_calls) == 2
 
 
 @pytest.mark.parametrize(
