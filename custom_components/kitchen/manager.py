@@ -386,6 +386,10 @@ class KitchenManager:
         name = str(details["name"]).strip()
         if not name:
             raise ValueError("name must not be empty")
+        # Without a barcode, a known name is the same product, like the services
+        # treat it, so its learned dates and usual amount still apply.
+        if not barcode and (product := self.inventory.find_product_by_name(name)):
+            return product
         source = ProductSource.MANUAL
         if barcode:
             hit, info = self._cached_info(barcode)

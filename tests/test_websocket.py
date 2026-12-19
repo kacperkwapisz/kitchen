@@ -1,6 +1,7 @@
 """Tests for Kitchen's WebSocket API."""
 
 import base64
+from datetime import timedelta
 from typing import Any
 
 import pytest
@@ -420,6 +421,34 @@ async def test_add_remembers_package_quantity(
     assert one["product"]["package_quantity"] is None
     later = await client.result("add", product_id=product_id, location="fridge")
     assert later["packages"][0]["quantity"] == 1
+
+
+async def test_add_by_known_name_reuses_product(
+    client: Client, manager: KitchenManager
+) -> None:
+    """Typing a known name adds to that product, so its learned date comes back."""
+    first = await client.result(
+        "add",
+        product={"name": "Hummus"},
+        location="fridge",
+        expires=(manager.today() + timedelta(days=6)).isoformat(),
+    )
+    product_id = first["product"]["id"]
+
+    again = await client.result("add", product={"name": " hummus "}, location="fridge")
+    assert again["product"]["id"] == product_id
+    assert len(manager.inventory.products) == 1
+    suggestion = await client.result(
+        "suggest_expiry", product_id=product_id, location="fridge"
+    )
+    assert suggestion["basis"] == "learned"
+    assert suggestion["shelf_life_days"] == 6
+
+    # A barcode is a different product, even with the same name.
+    scanned = await client.result(
+        "add", product={"name": "Hummus", "barcode": "5900000000003"}, location="fridge"
+    )
+    assert scanned["product"]["id"] != product_id
 
 
 async def test_update_product_fixes_lookup_details(

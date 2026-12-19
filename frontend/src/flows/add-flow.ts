@@ -391,6 +391,41 @@ export class KitchenAddFlow extends LitElement {
     this.draft = { ...this.draft!, ...changes };
   }
 
+  /**
+   * A typed name that matches a known product links the draft to it, so its
+   * learned date, photo and usual amount show up before saving.
+   */
+  private onName(name: string) {
+    const d = this.draft!;
+    if (d.barcode) {
+      this.patch({ name });
+      return;
+    }
+    const key = searchKey(name.trim());
+    const known = key
+      ? [...this.products.values()].find((p) => searchKey(p.name) === key)
+      : undefined;
+    if (known?.id === d.productId) {
+      this.patch({ name });
+      return;
+    }
+    const suggested = d.choice === "suggested";
+    this.draft = {
+      ...d,
+      name,
+      productId: known?.id,
+      originalName: undefined,
+      imageUrl: known?.image_url ?? undefined,
+      category: known?.category ?? undefined,
+      pieces: known?.package_quantity ?? 1,
+      showPieces: Boolean(known?.package_quantity && isPieces(known)),
+      location: (known && !this.defaultLocation && this.usualLocation(known)) || d.location,
+      suggestion: undefined,
+      choice: suggested ? "none" : d.choice,
+    };
+    if (known) this.loadSuggestion();
+  }
+
   private setLocation(location: Location) {
     if (this.draft?.location === location) return;
     this.patch({ location });
@@ -730,7 +765,7 @@ export class KitchenAddFlow extends LitElement {
                 placeholder=${d.loading ? "Looking it up…" : ""}
                 .value=${d.name}
                 ?disabled=${d.loading}
-                @input=${(ev: Event) => this.patch({ name: (ev.target as HTMLInputElement).value })}
+                @input=${(ev: Event) => this.onName((ev.target as HTMLInputElement).value)}
               />
               ${d.barcode
                 ? nothing
