@@ -49,10 +49,13 @@ export const tokens = css`
     --kc-expired-fill: color-mix(in srgb, var(--error-color, #db4437) 12%, transparent);
     --kc-soon-fill: color-mix(in srgb, var(--warning-color, #ffa600) 16%, transparent);
 
+    /* Motion. Durations follow Home Assistant's tokens, which drop to 1ms
+       when the system asks for reduced motion. */
     --kc-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --kc-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     --kc-duration-press: 150ms;
     --kc-duration-fast: var(--ha-animation-duration-fast, 150ms);
+    --kc-duration-normal: var(--ha-animation-duration-normal, 250ms);
 
     --kc-safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
     --kc-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
@@ -355,6 +358,13 @@ export const shared = css`
     border-radius: var(--kc-radius-m);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition:
+      transform var(--kc-duration-press) var(--kc-ease-out),
+      opacity var(--kc-duration-fast) ease;
+  }
+  .photo-pick:active:not(:disabled) {
+    transform: scale(0.97);
   }
   .photo-pick:focus-visible {
     outline: 2px solid var(--kc-primary);
@@ -439,14 +449,37 @@ export const shared = css`
     color: var(--kc-expired);
   }
 
+  /* Loading placeholders. They show only once loading takes long enough to
+     notice, so a fast answer doesn't flash them. */
+  .kc-loading {
+    animation: kc-appear var(--kc-duration-fast) ease-out 200ms backwards;
+  }
+  .kc-skeleton {
+    animation: kc-pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes kc-appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes kc-pulse {
+    50% {
+      opacity: 0.55;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .btn,
     .chip {
-      transition: none;
+      transition-property: background-color, border-color, opacity;
     }
     .btn:active:not(:disabled),
-    .chip:active {
+    .chip:active,
+    .photo-pick:active:not(:disabled) {
       transform: none;
+    }
+    .kc-skeleton {
+      animation: none;
     }
   }
 `;

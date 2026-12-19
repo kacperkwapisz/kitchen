@@ -1,7 +1,8 @@
 // Scan, look up, confirm, add. Also scan-to-use. Used by the panel and by the
 // scan card; renders inside its host so the host's theme applies.
-import { css, html, LitElement, nothing } from "lit";
+import { css, html, LitElement, nothing, type PropertyValues } from "lit";
 import { property, query, state } from "lit/decorators.js";
+import { keyed } from "lit/directives/keyed.js";
 import {
   mdiBarcodeScan,
   mdiCameraOutline,
@@ -106,6 +107,10 @@ export class KitchenAddFlow extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistant;
 
   @state() private open = false;
+  /** The sheet is on screen, including while it slides out. */
+  @state() private visible = false;
+  /** A view that replaces another in the open sheet fades in. */
+  private swapped = false;
   @state() private mode: FlowMode = "add";
   @state() private view: View = "scan";
   @state() private draft?: Draft;
@@ -548,6 +553,7 @@ export class KitchenAddFlow extends LitElement {
 
   private onClosed() {
     this.open = false;
+    this.visible = false;
     this.draft = undefined;
     this.result = undefined;
     this.typed = "";
@@ -561,9 +567,17 @@ export class KitchenAddFlow extends LitElement {
     return this.mode === "use" ? "Scan to use" : "Scan to add";
   }
 
+  protected override willUpdate(changed: PropertyValues) {
+    // The first view rides in with the sheet; later ones fade in over the last.
+    if (!this.visible) this.swapped = false;
+    else if (changed.has("view")) this.swapped = true;
+    if (this.open) this.visible = true;
+  }
+
   protected override render() {
+    // The content stays while the sheet slides out, so it leaves whole.
     return html`<kc-sheet .open=${this.open} .heading=${this.heading} @closed=${this.onClosed}>
-      ${this.open
+      ${this.visible
         ? this.view === "confirm"
           ? this.renderConfirm()
           : this.view === "type"
@@ -582,18 +596,22 @@ export class KitchenAddFlow extends LitElement {
       </p>`;
     }
     const undo = this.result.undo;
-    return html`<p class="result ${this.result.ok ? "" : "warn"}" role="status">
+    return keyed(
+      this.result,
+      html`<p class="result enter ${this.result.ok ? "" : "warn"}" role="status">
       ${icon(this.result.ok ? mdiCheckCircleOutline : mdiAlertCircleOutline)}
       <span class="result-text">${this.result.text}</span>
       ${undo
         ? html`<button type="button" class="btn undo" @click=${undo}>Undo</button>`
         : nothing}
-    </p>`;
+    </p>`,
+    );
   }
 
   private renderScan() {
     return html`
       <kc-scanner
+        class=${this.swapped ? "enter" : ""}
         .active=${this.open && this.view === "scan"}
         @barcode=${(ev: CustomEvent<{ value: string }>) => this.onBarcode(ev.detail.value)}
       ></kc-scanner>
@@ -613,7 +631,7 @@ export class KitchenAddFlow extends LitElement {
 
   private renderType() {
     const valid = validBarcode(this.typed.replace(/\s/g, ""));
-    return html`<form class="type" @submit=${this.submitTyped}>
+    return html`<form class="type ${this.swapped ? "enter" : ""}" @submit=${this.submitTyped}>
       <div class="field">
         <label for="barcode">Barcode</label>
         <input
@@ -694,10 +712,10 @@ export class KitchenAddFlow extends LitElement {
             ${icon(mdiBarcodeScan)} Scan again
           </button>`
         : nothing}
-      <form id="confirm" @submit=${this.save}>
+      <form id="confirm" class=${this.swapped ? "enter" : ""} @submit=${this.save}>
         <div class="product">
           ${d.loading
-            ? html`<div class="thumb big skeleton"></div>`
+            ? html`<div class="thumb big kc-skeleton"></div>`
             : photoThumb(productForThumb, 64, (photo) => this.onProductPhoto(photo))}
           <div class="product-text">
             <div class="field">
@@ -722,7 +740,7 @@ export class KitchenAddFlow extends LitElement {
             </div>
             <p class="meta">
               ${d.loading
-                ? html`<span class="skeleton-line"></span>`
+                ? html`<span class="skeleton-line kc-skeleton"></span>`
                 : d.lookupFailed
                   ? "Lookup failed. Type the name and tap the picture to add a photo."
                   : d.barcode && source === "none"
@@ -902,6 +920,9 @@ export class KitchenAddFlow extends LitElement {
         color: var(--kc-text);
         --mdc-icon-size: 20px;
       }
+      .enter {
+        animation: kc-appear var(--kc-duration-fast) ease-out;
+      }
       .result > :first-child {
         color: var(--kc-primary);
       }
@@ -979,21 +1000,12 @@ export class KitchenAddFlow extends LitElement {
         line-height: 1.5;
         color: var(--kc-text-2);
       }
-      .skeleton,
-      .skeleton-line {
-        background: var(--kc-fill);
-        animation: kc-pulse 1.2s ease-in-out infinite;
-      }
       .skeleton-line {
         display: inline-block;
+        background: var(--kc-fill);
         width: 60%;
         height: 12px;
         border-radius: var(--kc-radius-s);
-      }
-      @keyframes kc-pulse {
-        50% {
-          opacity: 0.5;
-        }
       }
       fieldset {
         margin: 0;
@@ -1075,12 +1087,6 @@ export class KitchenAddFlow extends LitElement {
       }
       .footer .btn {
         width: 100%;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .skeleton,
-        .skeleton-line {
-          animation: none;
-        }
       }
     `,
   ];

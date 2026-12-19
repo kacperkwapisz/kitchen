@@ -198,7 +198,13 @@ export class KcScanner extends LitElement {
     const live = this.camera === "scanning" || this.camera === "starting";
     return html`<div class="frame ${live ? "live" : ""}">
       ${live
-        ? html`<video playsinline muted autoplay aria-hidden="true"></video>
+        ? html`<video
+              playsinline
+              muted
+              autoplay
+              aria-hidden="true"
+              @playing=${(ev: Event) => (ev.target as HTMLElement).classList.add("playing")}
+            ></video>
             <div class="guide" aria-hidden="true"></div>
             ${this.torch !== undefined
               ? html`<button
@@ -242,6 +248,12 @@ export class KcScanner extends LitElement {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        /* The picture fades up from black once the camera delivers it. */
+        opacity: 0;
+        transition: opacity 200ms ease-out;
+      }
+      video.playing {
+        opacity: 1;
       }
       .guide {
         position: absolute;
@@ -308,6 +320,11 @@ export class KcScanner extends LitElement {
         font-size: var(--kc-font-l);
         font-weight: var(--kc-weight-medium);
         text-wrap: balance;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .torch:active {
+          transform: none;
+        }
       }
       .problem .text {
         margin: 0 0 var(--kc-space-2);

@@ -40,7 +40,7 @@ export const groupRow = (
   const amount = count > 1 ? `×${count}` : quantityText(hass, product, group.packages[0].quantity);
   const one = quickUsesOne(group);
 
-  return html`<li class="row">
+  return html`<li class="row" data-flip=${group.key}>
     <button type="button" class="row-main" @click=${() => options.onOpen?.(group)}>
       ${thumb(product)}
       <span class="text">
@@ -107,6 +107,13 @@ export const rowStyles = css`
   }
   .row-main:active {
     background-color: var(--kc-fill);
+  }
+  /* On touch the press shows after a moment, so a thumb scrolling the list
+     doesn't light up every row it starts on. */
+  @media (pointer: coarse) {
+    .row-main:active {
+      transition-delay: 80ms;
+    }
   }
   @media (hover: hover) and (pointer: fine) {
     .row-main:hover {
