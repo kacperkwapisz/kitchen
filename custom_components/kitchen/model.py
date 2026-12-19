@@ -76,6 +76,16 @@ KEEP: Any = _Keep()
 """Pass as a field value to leave the field unchanged (None clears it)."""
 
 
+# Labels a product can carry. The panel shows each as an icon next to the name.
+LABELS = ("gluten_free",)
+
+
+def clean_labels(labels: Any) -> list[str]:
+    """Keep the known labels once each, in LABELS order."""
+    given = set(labels or ())
+    return [label for label in LABELS if label in given]
+
+
 def _new_id() -> str:
     return uuid4().hex
 
@@ -101,6 +111,8 @@ class Product:
     package_quantity: float | None = None
     shelf_life_days: dict[Location, int] = field(default_factory=dict)
     source: ProductSource = ProductSource.MANUAL
+    # Facts shown as icons next to the name, such as "gluten_free".
+    labels: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-serialisable dict."""
@@ -115,6 +127,7 @@ class Product:
             "package_quantity": self.package_quantity,
             "shelf_life_days": {str(k): v for k, v in self.shelf_life_days.items()},
             "source": str(self.source),
+            "labels": list(self.labels),
         }
 
     @classmethod
@@ -133,6 +146,7 @@ class Product:
                 Location(k): int(v) for k, v in data.get("shelf_life_days", {}).items()
             },
             source=ProductSource(data.get("source", ProductSource.MANUAL)),
+            labels=clean_labels(data.get("labels")),
         )
 
 
@@ -299,6 +313,7 @@ class Inventory:
         category: str | None = KEEP,
         unit: str = KEEP,
         package_quantity: float | None = KEEP,
+        labels: list[str] = KEEP,
     ) -> Product:
         """Change a product's details. Fields left at KEEP stay as they are.
 
@@ -326,6 +341,8 @@ class Inventory:
             product.package_quantity = (
                 None if package_quantity in (None, 1) else package_quantity
             )
+        if labels is not KEEP:
+            product.labels = clean_labels(labels)
         return product
 
     def remove_product(self, product_id: str) -> Product:

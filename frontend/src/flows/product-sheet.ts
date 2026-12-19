@@ -9,9 +9,10 @@ import "../components/sheet";
 import { toast } from "../components/toast";
 import { formatNumber, locationPhrase } from "../format";
 import { define, haptic, icon } from "../ha";
+import { cleanLabels, labelChips, labelIcons } from "../labels";
 import { InventoryController } from "../store";
 import { shared, tokens } from "../styles";
-import type { HomeAssistant, Product } from "../types";
+import type { HomeAssistant, Label, Product } from "../types";
 import { LOCATIONS } from "../types";
 
 const CATEGORIES: [string, string][] = [
@@ -46,6 +47,7 @@ interface Details {
   category: string;
   unit: string;
   packageQuantity: string;
+  labels: Label[];
 }
 
 const detailsOf = (product?: Product): Details => ({
@@ -54,6 +56,7 @@ const detailsOf = (product?: Product): Details => ({
   category: product?.category ?? "",
   unit: product?.unit ?? "pcs",
   packageQuantity: product?.package_quantity ? String(product.package_quantity) : "1",
+  labels: cleanLabels(product?.labels),
 });
 
 const SOURCES: Record<string, string> = {
@@ -108,6 +111,7 @@ export class KitchenProductSheet extends LitElement {
     if (quantity > 0 && (quantity === 1 ? null : quantity) !== (product.package_quantity ?? null)) {
       changes.package_quantity = quantity === 1 ? null : quantity;
     }
+    if (d.labels.join() !== cleanLabels(product.labels).join()) changes.labels = d.labels;
     return changes;
   }
 
@@ -206,6 +210,7 @@ export class KitchenProductSheet extends LitElement {
         this.last = undefined;
       }}
     >
+      <span slot="heading-end">${labelIcons(shown)}</span>
       ${shown ? this.renderBody(shown) : nothing}
     </kc-sheet>`;
   }
@@ -300,6 +305,10 @@ export class KitchenProductSheet extends LitElement {
             @input=${(ev: Event) => this.setDetail("packageQuantity", ev)}
           />
         </div>
+        <fieldset>
+          <legend class="label">Labels</legend>
+          ${labelChips(this.details.labels, (labels) => (this.details = { ...this.details, labels }))}
+        </fieldset>
         <button
           type="submit"
           class="btn tonal"
@@ -385,6 +394,16 @@ export class KitchenProductSheet extends LitElement {
       }
       .details > .btn {
         justify-self: start;
+      }
+      fieldset {
+        margin: 0;
+        padding: 0;
+        border: none;
+        min-width: 0;
+      }
+      legend {
+        padding: 0;
+        margin-bottom: var(--kc-space-2);
       }
       .field-row {
         display: grid;

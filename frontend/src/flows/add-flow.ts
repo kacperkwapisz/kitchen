@@ -44,6 +44,7 @@ import {
   today,
 } from "../format";
 import { define, externalBus, haptic, icon, iconButton, spinner } from "../ha";
+import { cleanLabels, labelChips } from "../labels";
 import "../scanner/kc-scanner";
 import { openNativeScanner, type NativeScanner } from "../scanner/native";
 import { validBarcode } from "../scanner/kc-scanner";
@@ -52,6 +53,7 @@ import { shared, tokens } from "../styles";
 import type {
   ExpirySuggestion,
   HomeAssistant,
+  Label,
   Location,
   LookupResult,
   Product,
@@ -82,6 +84,8 @@ interface Draft {
   /** Pieces in one package; shown once asked for, or when the product has a usual one. */
   pieces: number;
   showPieces: boolean;
+  /** Labels such as gluten-free: the product's, or Open Food Facts' for a new one. */
+  labels: Label[];
   choice: ExpiryChoice;
   picked?: string;
   photo?: { expires: string; confidence: number };
@@ -216,6 +220,7 @@ export class KitchenAddFlow extends LitElement {
       count: 1,
       pieces: 1,
       showPieces: false,
+      labels: [],
       choice: "none",
     };
   }
@@ -267,6 +272,7 @@ export class KitchenAddFlow extends LitElement {
         originalName: known?.name,
         pieces: known?.package_quantity ?? 1,
         showPieces: Boolean(known?.package_quantity && isPieces(known)),
+        labels: cleanLabels(known ? known.labels : suggestion?.labels),
         name: known?.name ?? suggestion?.name ?? "",
         imageUrl: known?.image_url ?? suggestion?.image_url ?? undefined,
         category: known?.category ?? suggestion?.category ?? undefined,
@@ -423,6 +429,8 @@ export class KitchenAddFlow extends LitElement {
       category: known?.category ?? undefined,
       pieces: known?.package_quantity ?? 1,
       showPieces: Boolean(known?.package_quantity && isPieces(known)),
+      // Labels belong to the product, so they follow the match; ones set by hand stay.
+      labels: known ? cleanLabels(known.labels) : d.productId ? [] : d.labels,
       location: (known && !this.defaultLocation && this.usualLocation(known)) || d.location,
       suggestion: undefined,
       choice: suggested ? "none" : d.choice,
@@ -530,8 +538,12 @@ export class KitchenAddFlow extends LitElement {
         const key = searchKey(name);
         productId = [...this.products.values()].find((p) => searchKey(p.name) === key)?.id;
       }
-      if (productId && d.originalName && name !== d.originalName) {
-        await updateProduct(this.hass, productId, { name });
+      if (productId) {
+        const known = this.products.get(productId);
+        const changes: Parameters<typeof updateProduct>[2] = {};
+        if (d.originalName && name !== d.originalName) changes.name = name;
+        if (known && d.labels.join() !== cleanLabels(known.labels).join()) changes.labels = d.labels;
+        if (Object.keys(changes).length) await updateProduct(this.hass, productId, changes);
       }
       const { product, packages } = await addPackages(this.hass, {
         ...(productId
@@ -542,6 +554,7 @@ export class KitchenAddFlow extends LitElement {
                 ...(d.barcode ? { barcode: d.barcode } : {}),
                 ...(d.imageUrl ? { image_url: d.imageUrl } : {}),
                 ...(d.category ? { category: d.category } : {}),
+                ...(d.labels.length ? { labels: d.labels } : {}),
               },
             }),
         location: d.location,
@@ -926,6 +939,11 @@ export class KitchenAddFlow extends LitElement {
                 />
                 ${d.photoMessage ? html`<p class="basis">${d.photoMessage}</p>` : nothing}`
             : nothing}
+        </fieldset>
+
+        <fieldset>
+          <legend class="label">Labels</legend>
+          ${labelChips(d.labels, (labels) => this.patch({ labels }))}
         </fieldset>
       </form>
       <div slot="footer" class="footer">

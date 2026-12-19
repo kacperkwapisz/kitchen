@@ -14,6 +14,7 @@ import {
 } from "@mdi/js";
 import { quickUse } from "../actions";
 import { groupRow, rowStyles } from "../components/row";
+import { labelIcons } from "../labels";
 import { thumb } from "../components/parts";
 import { setToastOffset } from "../components/toast";
 import "../flows/add-flow";
@@ -297,7 +298,7 @@ export class KitchenPanel extends LitElement {
                 <button type="button" class="row-main" @click=${() => this.productSheet.show(p.id)}>
                   ${thumb(p)}
                   <span class="text">
-                    <span class="name"><span class="name-text">${p.name}</span></span>
+                    <span class="name"><span class="name-text">${p.name}</span>${labelIcons(p)}</span>
                     <span class="sub">${count ? `${count} in stock` : "None in stock"}</span>
                   </span>
                 </button>

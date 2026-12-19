@@ -32,6 +32,7 @@ interface Seed {
   image?: string;
   category?: string;
   unit?: string;
+  labels?: Product["labels"];
   location: Location;
   packages: { expires: number | null; quantity?: number; opened?: number; addedDaysAgo: number; by?: "ania" | "jonas" }[];
 }
@@ -42,6 +43,7 @@ const SEEDS: Seed[] = [
     barcode: "5900820005733",
     image: `${OFF}/590/082/000/5733/front_en.4.200.jpg`,
     category: "Cheeses",
+    labels: ["gluten_free"],
     location: "fridge",
     packages: [{ expires: 1, addedDaysAgo: 6, by: "ania" }],
   },
@@ -198,6 +200,7 @@ export const SUGGESTIONS: Record<string, Suggestion> = {
     category: "Chocolate bars",
     quantity_text: "50 g",
     barcode: "5000159461122",
+    labels: ["gluten_free"],
   },
   "4008400401621": {
     name: "Nutella",
@@ -231,6 +234,7 @@ export const seed = () => {
       unit: s.unit ?? "pcs",
       shelf_life_days: {},
       source: s.barcode ? "open_food_facts" : "manual",
+      labels: s.labels ?? [],
     };
     products.push(product);
     for (const p of s.packages) {

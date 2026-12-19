@@ -88,6 +88,24 @@ export const shared = css`
     display: block;
   }
 
+  /* Label icons after a product's name, such as gluten-free. */
+  .label-icons {
+    display: inline-flex;
+    flex: none;
+    align-self: center;
+    gap: 2px;
+    color: var(--kc-text-2);
+    --mdc-icon-size: 18px;
+  }
+  .label-icon {
+    display: inline-flex;
+  }
+  .chip > ha-svg-icon,
+  .chip > .kc-icon {
+    --mdc-icon-size: 18px;
+    margin-inline-start: calc(var(--kc-space-1) * -1);
+  }
+
   /* Stand-in for ha-icon-button. */
   .kc-icon-button {
     position: relative;

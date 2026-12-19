@@ -260,6 +260,7 @@ async def test_lookup(
                 "product_name": "Goldbären",
                 "brands": "Haribo",
                 "categories_tags": ["en:confectioneries"],
+                "labels_tags": ["en:no-gluten", "en:vegetarian"],
                 "quantity": "200 g",
             },
         },
@@ -275,6 +276,7 @@ async def test_lookup(
             "location": "pantry",
             "quantity_text": "200 g",
             "barcode": "4001686301265",
+            "labels": ["gluten_free"],
         },
         "source": "open_food_facts",
     }
@@ -451,6 +453,28 @@ async def test_add_by_known_name_reuses_product(
     assert scanned["product"]["id"] != product_id
 
 
+async def test_labels(client: Client, manager: KitchenManager) -> None:
+    """A product keeps its labels from adding it, and they can be changed."""
+    added = await client.result(
+        "add",
+        product={"name": "Rice cakes", "labels": ["gluten_free"]},
+        location="pantry",
+    )
+    assert added["product"]["labels"] == ["gluten_free"]
+    product_id = added["product"]["id"]
+
+    cleared = await client.result("update_product", product_id=product_id, labels=[])
+    assert cleared["product"]["labels"] == []
+    set_again = await client.result(
+        "update_product", product_id=product_id, labels=["gluten_free", "gluten_free"]
+    )
+    assert set_again["product"]["labels"] == ["gluten_free"]
+    assert (
+        await client.error("update_product", product_id=product_id, labels=["vegan"])
+        == "invalid_format"
+    )
+
+
 async def test_update_product_fixes_lookup_details(
     client: Client, manager: KitchenManager
 ) -> None:
@@ -484,6 +508,7 @@ async def test_update_product_fixes_lookup_details(
         "package_quantity": 400,
         "shelf_life_days": None,
         "source": "manual",
+        "labels": [],
     }
     assert (
         await client.error(

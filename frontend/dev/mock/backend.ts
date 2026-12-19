@@ -181,6 +181,7 @@ export class MockBackend {
             unit: msg.product.unit ?? "pcs",
             shelf_life_days: {},
             source: msg.product.barcode ? "open_food_facts" : "manual",
+            labels: msg.product.labels ?? [],
           };
           this.products.set(product.id, product);
         } else {
@@ -216,7 +217,7 @@ export class MockBackend {
 
       case "kitchen/update_product": {
         const product = this.product(msg.product_id);
-        for (const key of ["name", "barcode", "image_url", "category", "unit", "package_quantity"] as const) {
+        for (const key of ["name", "barcode", "image_url", "category", "unit", "package_quantity", "labels"] as const) {
           if (msg[key] !== undefined) (product as any)[key] = msg[key];
         }
         this.changed();

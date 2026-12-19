@@ -51,6 +51,7 @@ from .model import (
     Product,
     ProductSource,
     UnknownProductError,
+    clean_labels,
 )
 from .photos import async_temporary_photo
 from .shelf_life import (
@@ -139,6 +140,10 @@ def clean_barcode(barcode: str) -> str:
         return barcode.strip()
 
 
+# Open Food Facts label tags that mean one of Kitchen's labels.
+OFF_LABELS = {"en:no-gluten": "gluten_free"}
+
+
 def suggestion_from_info(info: ProductInfo) -> dict[str, Any]:
     """Turn a product database's answer into a Suggestion."""
     if info.source == "open_food_facts":
@@ -153,6 +158,7 @@ def suggestion_from_info(info: ProductInfo) -> dict[str, Any]:
         "location": usual_location(category),
         "quantity_text": info.quantity_text,
         "barcode": info.barcode,
+        "labels": clean_labels(OFF_LABELS.get(tag) for tag in info.labels),
         "source": info.source,
     }
 
@@ -404,6 +410,7 @@ class KitchenManager:
                 category=details.get("category"),
                 unit=details.get("unit") or "pcs",
                 source=source,
+                labels=clean_labels(details.get("labels")),
             )
         )
         self.async_copy_images([product.id])

@@ -12,6 +12,7 @@ import { expiryText, locationName, quantityText } from "../format";
 import type { PackageGroup } from "../group";
 import { icon, iconButton } from "../ha";
 import type { HomeAssistant, Location } from "../types";
+import { labelIcons } from "../labels";
 import { thumb } from "./parts";
 
 export interface RowOptions {
@@ -45,7 +46,7 @@ export const groupRow = (
       ${thumb(product)}
       <span class="text">
         <span class="name"
-          ><span class="name-text">${name}</span>${amount
+          ><span class="name-text">${name}</span>${labelIcons(product)}${amount
             ? html`<span class="count">${amount}</span>`
             : nothing}</span
         >
