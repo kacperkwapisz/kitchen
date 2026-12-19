@@ -26,6 +26,7 @@ don't feel like part of Home Assistant, or simple shopping lists with no expiry 
 - Recipes and meal planning
 - Nutrition tracking
 - Running as an app (formerly add-on) or a standalone web app
+- A dedicated hardware scanner (planned for later; the `kitchen.scan` action already accepts scans from automations and third-party scanners)
 
 ## Core features (MVP)
 
@@ -64,7 +65,7 @@ See [design.md](design.md) for the data model and how the to-do lists map onto i
 - Through Home Assistant's AI Task (any provider the household set up, including local models),
   or Jev by TypeSafe.
 
-## Hardware scanner
+## Hardware scanner (after v1)
 
 - ESP32 + GM67/GM861 module + OLED + button, ESPHome firmware
 - Reuse the under-cabinet case from mealie-barcode-middleware (MakerWorld/Printables)
@@ -77,8 +78,8 @@ See [design.md](design.md) for the data model and how the to-do lists map onto i
 2. Data model: products, packages, history, `Store`
 3. Native entities: to-do lists, calendar, sensors, actions, events
 4. Lovelace cards and panel
-5. ESPHome scanner build and integration
-6. Notifications and automations
+5. Notifications and automations
+6. After v1: ESPHome scanner build
 
 ## Open questions
 
