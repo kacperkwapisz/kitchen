@@ -25,8 +25,8 @@ wrong type, an unknown location, an amount of 0) come back as Home Assistant's o
 | `kitchen/history` | `limit` (default 50, max 500), `before` (event id, optional) | `{events: HistoryEvent[]}`, newest first, older than `before` |
 | `kitchen/lookup` | `barcode` | `{product: Product \| null, suggestion: Suggestion \| null, source}` — `product` is Kitchen's own; `suggestion` comes from Open Food Facts or UPCitemdb when Kitchen has none; `source` is `kitchen`, `open_food_facts`, `upcitemdb` or `none`; `lookup_failed` only when no database could be asked; `invalid` for something that isn't a barcode |
 | `kitchen/suggest_expiry` | `product_id` **or** `category`, `location` | `{expires: date \| null, shelf_life_days: int \| null, basis: "learned" \| "category" \| "none"}`; `category` uses the product's category (see Categories). Send `category` for a first scan, before the product exists |
-| `kitchen/add` | `product_id` **or** `product` (`{name, barcode?, image_url?, category?, unit?}`, a `Suggestion` works as is), `location`, `quantity` (how much one package holds; default the product's `package_quantity`, else 1. A given quantity becomes the product's `package_quantity`, and 1 clears it), `count` (default 1, max 100, how many identical packages), `expires?`, `opened?` | `{product: Product, packages: Package[]}`. A `product` whose barcode Kitchen already knows reuses that product, and so does one without a barcode whose name matches a product's, ignoring case; a new one gets `source` from the lookup that suggested it. A date sent here teaches Kitchen the product's shelf life |
-| `kitchen/update_product` | `product_id`, `name?`, `barcode?` (`null` removes it), `image_url?`, `category?`, `unit?`, `package_quantity?` (`null` or 1 means one) | `{product}`. For fixing what a lookup got wrong. Error `invalid` when another product has the barcode |
+| `kitchen/add` | `product_id` **or** `product` (`{name, barcode?, image_url?, category?, unit?, labels?}`, a `Suggestion` works as is), `location`, `quantity` (how much one package holds; default the product's `package_quantity`, else 1. A given quantity becomes the product's `package_quantity`, and 1 clears it), `count` (default 1, max 100, how many identical packages), `expires?`, `opened?` | `{product: Product, packages: Package[]}`. A `product` whose barcode Kitchen already knows reuses that product, and so does one without a barcode whose name matches a product's, ignoring case; a new one gets `source` from the lookup that suggested it. A date sent here teaches Kitchen the product's shelf life |
+| `kitchen/update_product` | `product_id`, `name?`, `barcode?` (`null` removes it), `image_url?`, `category?`, `unit?`, `package_quantity?` (`null` or 1 means one), `labels?` (replaces the list) | `{product}`. For fixing what a lookup got wrong. Error `invalid` when another product has the barcode |
 | `kitchen/set_photo` | `product_id`, `image` (base64 JPEG or a `data:` URL; at most 2 MB) | `{product}`. Kitchen stores the photo in `.storage/kitchen_images` (so backups include it) and sets `image_url` to `/api/kitchen/images/<random name>.jpg`, served without a login like a camera proxy URL. Replacing or clearing a product's photo deletes the old file |
 | `kitchen/delete_product` | `product_id` | `{}`. Forgets the product, its photo and its history. Error `in_stock` while packages of it are in stock |
 | `kitchen/consume` | `package_id`, `amount?` (omitted = all) | `{package: Package \| null, event_id}` |
@@ -42,9 +42,14 @@ older products, Kitchen downloads the image into `.storage/kitchen_images`, poin
 the copy and keeps the original URL in `image_origin` to credit it (CC BY-SA 3.0). A failed or
 non-JPEG download keeps the original link. A photo the household sets clears `image_origin`.
 
-`Suggestion`: `{name, brand?, image_url?, category?, location?, quantity_text?, barcode}`. `category` is one
+`Suggestion`: `{name, brand?, image_url?, category?, location?, quantity_text?, barcode, labels}`. `category` is one
 of Kitchen's categories, mapped from Open Food Facts' `categories_tags` or UPCitemdb's category.
 `location` is where that category usually goes (sweets to the pantry, frozen food to the freezer).
+`labels` lists Kitchen's labels for the product; Open Food Facts' `en:no-gluten` label tag becomes
+`gluten_free`.
+
+A Product's `labels` are facts the panel shows as icons next to its name. `gluten_free` is the only
+one so far; unknown labels are refused with `invalid_format`.
 Each database is tried up to three times when it times out or breaks down, but not when it reports a rate limit. Lookups are cached for 15 minutes; Kitchen stores a product only when a package of it is added.
 
 ### Categories

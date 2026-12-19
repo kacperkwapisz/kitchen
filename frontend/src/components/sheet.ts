@@ -159,7 +159,9 @@ export class KcSheet extends LitElement implements ToastHost {
         >
           <div class="handle" aria-hidden="true"></div>
           <header>
-            <h2 class=${this.hideHeading ? "visually-hidden" : ""}>${this.heading}</h2>
+            <h2 class=${this.hideHeading ? "visually-hidden" : ""}>
+              <span class="heading-text">${this.heading}</span><slot name="heading-end"></slot>
+            </h2>
             <slot name="header-actions"></slot>
             ${iconButton(mdiClose, "Close", () => this.close(), "close")}
           </header>
@@ -294,10 +296,16 @@ export class KcSheet extends LitElement implements ToastHost {
       h2 {
         flex: 1;
         min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: var(--kc-space-2);
         margin: 0;
         font-size: var(--kc-font-xl);
         font-weight: var(--kc-weight-normal);
         line-height: 1.25;
+      }
+      .heading-text {
+        min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;

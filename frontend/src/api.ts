@@ -124,7 +124,10 @@ export const updateProduct = (
   hass: HomeAssistant,
   productId: string,
   changes: Partial<
-    Pick<Product, "name" | "barcode" | "image_url" | "category" | "unit" | "package_quantity">
+    Pick<
+      Product,
+      "name" | "barcode" | "image_url" | "category" | "unit" | "package_quantity" | "labels"
+    >
   >,
 ) => ws<{ product: Product }>(hass, { type: "kitchen/update_product", product_id: productId, ...changes });
 

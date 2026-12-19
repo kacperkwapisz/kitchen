@@ -17,7 +17,11 @@ export interface Product {
   package_quantity?: number | null;
   shelf_life_days: Partial<Record<Location, number>>;
   source: string;
+  /** Facts shown as icons next to the name. */
+  labels?: Label[];
 }
+
+export type Label = "gluten_free";
 
 export interface Package {
   id: string;
@@ -64,6 +68,8 @@ export interface Suggestion {
   location?: Location | null;
   quantity_text?: string | null;
   barcode: string;
+  /** Labels from Open Food Facts, such as gluten_free. */
+  labels?: Label[];
 }
 
 export interface LookupResult {

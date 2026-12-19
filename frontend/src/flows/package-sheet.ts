@@ -40,6 +40,7 @@ import {
 } from "../format";
 import { groupPackages, type PackageGroup } from "../group";
 import { define, haptic, icon, iconButton } from "../ha";
+import { labelIcons } from "../labels";
 import { InventoryController } from "../store";
 import { shared, tokens } from "../styles";
 import type { HomeAssistant, Location, Package } from "../types";
@@ -236,6 +237,7 @@ export class KitchenPackageSheet extends LitElement {
         this.last = undefined;
       }}
     >
+      <span slot="heading-end">${labelIcons(shown?.product)}</span>
       ${shown ? this.renderBody(shown) : nothing}
     </kc-sheet>`;
   }
