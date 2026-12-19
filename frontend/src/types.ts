@@ -1,0 +1,126 @@
+// Data shapes from docs/api.md (the to_dict() output of model.py).
+
+export type Location = "fridge" | "freezer" | "pantry";
+
+export const LOCATIONS: Location[] = ["fridge", "freezer", "pantry"];
+
+export interface Product {
+  id: string;
+  name: string;
+  barcode: string | null;
+  image_url: string | null;
+  category: string | null;
+  unit: string;
+  shelf_life_days: Partial<Record<Location, number>>;
+  source: string;
+}
+
+export interface Package {
+  id: string;
+  product_id: string;
+  location: Location;
+  quantity: number;
+  expires: string | null;
+  opened: string | null;
+  added_by: string | null;
+  added_at: string;
+}
+
+export type EventType =
+  | "added"
+  | "used"
+  | "discarded"
+  | "moved"
+  | "opened"
+  | "edited";
+
+export interface HistoryEvent {
+  id: string;
+  type: EventType;
+  package_id: string;
+  product_id: string;
+  before: Package | null;
+  after: Package | null;
+  user_id: string | null;
+  at: string;
+  undone: boolean;
+}
+
+export interface Inventory {
+  products: Product[];
+  packages: Package[];
+}
+
+export interface Suggestion {
+  name: string;
+  brand?: string | null;
+  image_url?: string | null;
+  category?: string | null;
+  quantity_text?: string | null;
+  barcode: string;
+}
+
+export interface LookupResult {
+  product: Product | null;
+  suggestion: Suggestion | null;
+  source: "kitchen" | "open_food_facts" | "upcitemdb" | "none";
+}
+
+export interface ExpirySuggestion {
+  expires: string | null;
+  shelf_life_days: number | null;
+  basis: "learned" | "category" | "none";
+}
+
+export interface ReadDateResult {
+  expires: string | null;
+  confidence: number;
+  source: "ai_task";
+}
+
+// The parts of Home Assistant's `hass` object that Kitchen uses.
+export interface HassEntity {
+  entity_id: string;
+  state: string;
+  attributes: Record<string, any>;
+}
+
+export interface HassConnection {
+  sendMessagePromise<T>(message: Record<string, unknown>): Promise<T>;
+  subscribeMessage<T>(
+    callback: (message: T) => void,
+    message: Record<string, unknown>,
+  ): Promise<() => Promise<void>>;
+}
+
+export interface HomeAssistant {
+  connection: HassConnection;
+  callWS<T>(message: Record<string, unknown>): Promise<T>;
+  states: Record<string, HassEntity>;
+  user?: { id: string; name: string; is_admin?: boolean };
+  language?: string;
+  locale?: {
+    language: string;
+    time_format?: "language" | "system" | "am_pm" | "24";
+    first_weekday?: string;
+  };
+  themes?: { darkMode?: boolean };
+  auth?: {
+    external?: ExternalBus;
+  };
+}
+
+// The Companion app's message bus (src/external_app/external_messaging.ts in
+// the Home Assistant frontend). Only present inside the iOS and Android apps.
+export interface ExternalBus {
+  config?: { hasBarCodeScanner?: number | boolean };
+  fireMessage(message: Record<string, unknown>): void;
+  receiveMessage(message: ExternalMessage): void;
+}
+
+export interface ExternalMessage {
+  id: number;
+  type: string;
+  command?: string;
+  payload?: any;
+}

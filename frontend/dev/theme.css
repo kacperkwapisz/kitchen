@@ -1,0 +1,96 @@
+/* Home Assistant's default theme variables (light and dark), taken from
+   src/resources/theme in the HA frontend (dev branch, December 2026). */
+html {
+  --ha-font-family-body: Roboto, Noto, -apple-system, "Segoe UI", sans-serif;
+  --ha-font-size-s: 12px;
+  --ha-font-size-m: 14px;
+  --ha-font-size-l: 16px;
+  --ha-font-size-xl: 20px;
+  --ha-font-size-2xl: 24px;
+  --ha-font-weight-normal: 400;
+  --ha-font-weight-medium: 500;
+  --ha-line-height-condensed: 1.2;
+  --ha-space-1: 4px;
+  --ha-space-2: 8px;
+  --ha-space-3: 12px;
+  --ha-space-4: 16px;
+  --ha-space-5: 20px;
+  --ha-space-6: 24px;
+  --ha-space-8: 32px;
+  --ha-border-radius-sm: 4px;
+  --ha-border-radius-md: 8px;
+  --ha-border-radius-lg: 12px;
+  --ha-border-radius-xl: 16px;
+  --ha-border-radius-2xl: 20px;
+  --ha-border-radius-pill: 9999px;
+  --ha-animation-duration-fast: 150ms;
+  --header-height: 56px;
+
+  --ha-color-neutral-10: #202020;
+  --ha-color-primary-60: #37c8fd;
+  --ha-color-on-neutral-loud: #ffffff;
+
+  --primary-text-color: #141414;
+  --secondary-text-color: #5e5e5e;
+  --text-primary-color: #ffffff;
+  --disabled-text-color: #bdbdbd;
+  --primary-color: #009ac7;
+  --rgb-primary-color: 0, 154, 199;
+  --accent-color: #ff9800;
+  --divider-color: rgba(0, 0, 0, 0.12);
+  --outline-color: rgba(0, 0, 0, 0.12);
+  --error-color: #db4437;
+  --warning-color: #ffa600;
+  --success-color: #43a047;
+  --info-color: #039be5;
+  --card-background-color: #ffffff;
+  --primary-background-color: #fafafa;
+  --secondary-background-color: #e5e5e5;
+  --sidebar-background-color: var(--card-background-color);
+  --app-header-text-color: var(--primary-text-color);
+  --app-header-background-color: var(--sidebar-background-color);
+  --app-header-border-bottom: 1px solid var(--divider-color);
+  color-scheme: light;
+}
+
+html.dark {
+  --primary-background-color: #111111;
+  --card-background-color: #1c1c1c;
+  --secondary-background-color: #282828;
+  --primary-text-color: #e1e1e1;
+  --secondary-text-color: #9b9b9b;
+  --disabled-text-color: #6f6f6f;
+  --divider-color: rgba(225, 225, 225, 0.12);
+  --outline-color: rgba(225, 225, 225, 0.12);
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--primary-background-color);
+  color: var(--primary-text-color);
+  font-family: var(--ha-font-family-body);
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* A Lovelace-like dashboard for the cards page. */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  align-items: start;
+  gap: 8px;
+  padding: 8px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 16px;
+  font-size: 20px;
+  background: var(--app-header-background-color);
+  border-bottom: var(--app-header-border-bottom);
+}
