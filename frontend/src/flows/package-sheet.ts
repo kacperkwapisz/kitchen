@@ -380,6 +380,10 @@ export class KitchenPackageSheet extends LitElement {
       <p class="provenance">
         Added ${addedBy ? `by ${addedBy} ` : ""}${pastDayText(hass, pkg.added_at.slice(0, 10))}${product?.barcode
           ? html`<br />Barcode <span class="mono">${product.barcode}</span>`
+          : nothing}${product?.image_origin
+          ? html`<br /><a href=${product.image_origin} target="_blank" rel="noreferrer"
+                >Photo from Open Food Facts, licensed CC BY-SA 3.0</a
+              >`
           : nothing}
       </p>
     `;
@@ -509,6 +513,9 @@ export class KitchenPackageSheet extends LitElement {
         line-height: 1.6;
         color: var(--kc-text-2);
         user-select: text;
+      }
+      .provenance a {
+        color: inherit;
       }
       .mono {
         font-family: var(--ha-font-family-code, ui-monospace, monospace);

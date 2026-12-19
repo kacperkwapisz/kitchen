@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time as monotonic_time
 from dataclasses import dataclass
@@ -34,9 +35,23 @@ from .const import (
     GITHUB_URL,
     SIGNAL_UPDATED,
 )
-from .images import async_delete_photo, async_save_photo, is_kitchen_image
+from .images import (
+    async_delete_photo,
+    async_fetch_jpeg,
+    async_save_photo,
+    is_kitchen_image,
+    should_copy,
+)
 from .lookup import ProductInfo, ProductLookup, ProductLookupError, normalize_barcode
-from .model import KEEP, Inventory, Location, Package, Product, ProductSource
+from .model import (
+    KEEP,
+    Inventory,
+    Location,
+    Package,
+    Product,
+    ProductSource,
+    UnknownProductError,
+)
 from .photos import async_temporary_photo
 from .shelf_life import (
     category_from_tags,
@@ -160,6 +175,7 @@ class KitchenManager:
             f"Kitchen/{version} (Home Assistant integration; {GITHUB_URL})"
         )
         self._lookup_cache: dict[str, tuple[float, ProductInfo | None]] = {}
+        self._copy_lock = asyncio.Lock()
         self._unsub_daily: CALLBACK_TYPE | None = None
         self._unsub_midnight: CALLBACK_TYPE | None = None
 
@@ -167,7 +183,11 @@ class KitchenManager:
 
     @callback
     def async_start(self) -> None:
-        """Start the midnight refresh and the daily expiry report."""
+        """Start the midnight refresh and the daily expiry report.
+
+        Also copies any product images Kitchen doesn't keep a copy of yet.
+        """
+        self.async_copy_images()
         self._unsub_midnight = async_track_time_change(
             self.hass, self._async_midnight, hour=0, minute=0, second=0
         )
@@ -371,7 +391,7 @@ class KitchenManager:
             hit, info = self._cached_info(barcode)
             if hit and info is not None:
                 source = ProductSource(info.source)
-        return self.inventory.add_product(
+        product = self.inventory.add_product(
             Product(
                 name=name,
                 barcode=barcode,
@@ -381,6 +401,8 @@ class KitchenManager:
                 source=source,
             )
         )
+        self.async_copy_images([product.id])
+        return product
 
     @callback
     def async_add(
@@ -455,6 +477,49 @@ class KitchenManager:
                 async_delete_photo(self.hass, old_image), "kitchen delete photo"
             )
         return product
+
+    @callback
+    def async_delete_product(self, product_id: str) -> None:
+        """Forget a product that has nothing in stock, with its photo and history."""
+        product = self.inventory.remove_product(product_id)
+        self._async_changed()
+        if is_kitchen_image(product.image_url):
+            self.hass.async_create_task(
+                async_delete_photo(self.hass, product.image_url), "kitchen delete photo"
+            )
+
+    @callback
+    def async_copy_images(self, product_ids: list[str] | None = None) -> None:
+        """Copy product images from Open Food Facts in the background."""
+        ids = product_ids or [p.id for p in self.inventory.products]
+        if not any(should_copy(self._image_of(i)) for i in ids):
+            return
+        self.entry.async_create_background_task(
+            self.hass, self._async_copy_images(ids), "kitchen copy images"
+        )
+
+    def _image_of(self, product_id: str) -> str | None:
+        try:
+            return self.inventory.get_product(product_id).image_url
+        except UnknownProductError:
+            return None
+
+    async def _async_copy_images(self, product_ids: list[str]) -> None:
+        async with self._copy_lock:
+            session = async_get_clientsession(self.hass)
+            for product_id in product_ids:
+                url = self._image_of(product_id)
+                if not should_copy(url):
+                    continue
+                data = await async_fetch_jpeg(session, url)
+                if data is None:
+                    continue
+                local = await async_save_photo(self.hass, data)
+                if self._image_of(product_id) != url:
+                    # The product changed or went away while downloading.
+                    await async_delete_photo(self.hass, local)
+                    continue
+                self.async_update_product(product_id, image_url=local, image_origin=url)
 
     async def async_set_photo(self, product_id: str, data: bytes) -> Product:
         """Store a photo the household took and make it the product's image."""

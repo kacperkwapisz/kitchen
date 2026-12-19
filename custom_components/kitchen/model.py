@@ -57,6 +57,10 @@ class UnknownEventError(KitchenError):
     """No history event with this id."""
 
 
+class ProductInStockError(KitchenError):
+    """A product can't be deleted while packages of it are in stock."""
+
+
 class UndoConflictError(KitchenError):
     """The package changed after the event, or the event was already undone."""
 
@@ -88,6 +92,8 @@ class Product:
     name: str
     barcode: str | None = None
     image_url: str | None = None
+    # Where Kitchen copied image_url from, kept to credit the image's source.
+    image_origin: str | None = None
     category: str | None = None
     unit: str = "pcs"
     shelf_life_days: dict[Location, int] = field(default_factory=dict)
@@ -100,6 +106,7 @@ class Product:
             "name": self.name,
             "barcode": self.barcode,
             "image_url": self.image_url,
+            "image_origin": self.image_origin,
             "category": self.category,
             "unit": self.unit,
             "shelf_life_days": {str(k): v for k, v in self.shelf_life_days.items()},
@@ -114,6 +121,7 @@ class Product:
             name=data["name"],
             barcode=data.get("barcode"),
             image_url=data.get("image_url"),
+            image_origin=data.get("image_origin"),
             category=data.get("category"),
             unit=data.get("unit", "pcs"),
             shelf_life_days={
@@ -281,10 +289,14 @@ class Inventory:
         *,
         name: str = KEEP,
         image_url: str | None = KEEP,
+        image_origin: str | None = KEEP,
         category: str | None = KEEP,
         unit: str = KEEP,
     ) -> Product:
-        """Change a product's details. Fields left at KEEP stay as they are."""
+        """Change a product's details. Fields left at KEEP stay as they are.
+
+        A new image_url without an image_origin has no origin to credit.
+        """
         product = self.get_product(product_id)
         if name is not KEEP:
             if not name.strip():
@@ -292,10 +304,20 @@ class Inventory:
             product.name = name.strip()
         if image_url is not KEEP:
             product.image_url = image_url
+            product.image_origin = None if image_origin is KEEP else image_origin
         if category is not KEEP:
             product.category = category
         if unit is not KEEP:
             product.unit = unit
+        return product
+
+    def remove_product(self, product_id: str) -> Product:
+        """Forget a product and its history. Packages in stock must go first."""
+        product = self.get_product(product_id)
+        if any(p.product_id == product_id for p in self._packages.values()):
+            raise ProductInStockError(product_id)
+        del self._products[product_id]
+        self._history = [e for e in self._history if e.product_id != product_id]
         return product
 
     @property

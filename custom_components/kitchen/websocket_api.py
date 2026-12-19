@@ -24,6 +24,7 @@ from .manager import (
 from .model import (
     KEEP,
     Location,
+    ProductInStockError,
     UndoConflictError,
     UnknownEventError,
     UnknownPackageError,
@@ -32,6 +33,7 @@ from .model import (
 
 ERR_NOT_FOUND = "not_found"
 ERR_UNDO_CONFLICT = "undo_conflict"
+ERR_IN_STOCK = "in_stock"
 ERR_INVALID = "invalid"
 ERR_LOOKUP_FAILED = "lookup_failed"
 ERR_NOT_CONFIGURED = "not_configured"
@@ -64,6 +66,10 @@ def _errors(msg_id: int, connection: websocket_api.ActiveConnection, err: Except
             connection.send_error(msg_id, ERR_NOT_FOUND, f"Not found: {err}")
         case UndoConflictError():
             connection.send_error(msg_id, ERR_UNDO_CONFLICT, str(err))
+        case ProductInStockError():
+            connection.send_error(
+                msg_id, ERR_IN_STOCK, "Use up or throw away its packages first"
+            )
         case LookupFailedError():
             connection.send_error(msg_id, ERR_LOOKUP_FAILED, str(err))
         case NotConfiguredError():
@@ -99,6 +105,7 @@ def kitchen_command(func: Handler) -> websocket_api.WebSocketCommandHandler:
             UnknownPackageError,
             UnknownEventError,
             UndoConflictError,
+            ProductInStockError,
             LookupFailedError,
             NotConfiguredError,
             ReadDateError,
@@ -125,6 +132,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_add,
         ws_update_product,
         ws_set_photo,
+        ws_delete_product,
         ws_consume,
         ws_discard,
         ws_move,
@@ -336,6 +344,24 @@ async def ws_set_photo(
     data = _decode_image(msg["image"])
     product = await manager.async_set_photo(msg["product_id"], data)
     connection.send_result(msg["id"], {"product": product.to_dict()})
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): "kitchen/delete_product",
+        probatio.Required("product_id"): cv.string,
+    }
+)
+@kitchen_command
+def ws_delete_product(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    manager: KitchenManager,
+) -> None:
+    """Forget a product that has nothing in stock."""
+    manager.async_delete_product(msg["product_id"])
+    connection.send_result(msg["id"], {})
 
 
 def _decode_image(image: str) -> bytes:

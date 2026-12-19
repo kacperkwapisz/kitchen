@@ -8,16 +8,20 @@ import {
   mdiFridgeOutline,
   mdiHistory,
   mdiMagnify,
+  mdiPackageVariantClosed,
   mdiPlus,
 } from "@mdi/js";
 import { quickUse } from "../actions";
 import { groupRow, rowStyles } from "../components/row";
+import { thumb } from "../components/parts";
 import { setToastOffset } from "../components/toast";
 import "../flows/add-flow";
 import type { KitchenAddFlow } from "../flows/add-flow";
 import "../flows/package-sheet";
+import "../flows/product-sheet";
+import type { KitchenProductSheet } from "../flows/product-sheet";
 import type { KitchenPackageSheet } from "../flows/package-sheet";
-import { DEFAULT_WARNING_DAYS, locationName } from "../format";
+import { DEFAULT_WARNING_DAYS, locationName, searchKey } from "../format";
 import { filterGroups, groupPackages, sectionGroups, type PackageGroup } from "../group";
 import { define, icon, iconButton, menuButton, navigate, rerenderWhenDefined, spinner } from "../ha";
 import { InventoryController } from "../store";
@@ -56,7 +60,10 @@ export class KitchenPanel extends LitElement {
   }
 
   private get view() {
-    return this.route?.path?.startsWith("/history") ? "history" : "inventory";
+    const path = this.route?.path ?? "";
+    if (path.startsWith("/history")) return "history";
+    if (path.startsWith("/products")) return "products";
+    return "inventory";
   }
 
   private go(path: string) {
@@ -84,6 +91,10 @@ export class KitchenPanel extends LitElement {
     this.flow.start({ manual: true, location: this.tab === "all" ? undefined : this.tab });
   }
 
+  private get productSheet() {
+    return this.renderRoot.querySelector("kitchen-product-sheet") as KitchenProductSheet;
+  }
+
   private openGroup = (group: PackageGroup) => this.sheet.show(group);
   private quickUse = (group: PackageGroup) => quickUse(this.hass!, group);
 
@@ -96,13 +107,14 @@ export class KitchenPanel extends LitElement {
     // Toasts float above the bottom bar, not over it.
     const bar = this.renderRoot.querySelector(".bottom-bar") as HTMLElement | null;
     setToastOffset(bar ? bar.offsetHeight : 0);
-    if (changed.has("route") && this.view === "history") {
+    if (changed.has("route") && this.view !== "inventory") {
       this.renderRoot.querySelector("main")?.scrollTo({ top: 0 });
     }
   }
 
   protected override render() {
-    const history = this.view === "history";
+    const view = this.view;
+    const history = view !== "inventory";
     // Nothing to use up in an empty kitchen.
     const inStock = this.inventory.state.packages.length > 0;
     // Scanning can't work while Kitchen doesn't answer.
@@ -113,7 +125,7 @@ export class KitchenPanel extends LitElement {
           ${history
             ? iconButton(mdiArrowLeft, "Back", () => this.go(""))
             : menuButton(this.hass, this.narrow)}
-          <h1>${history ? "History" : "Kitchen"}</h1>
+          <h1>${view === "history" ? "History" : view === "products" ? "Products" : "Kitchen"}</h1>
           ${scanning && !this.narrow
             ? html`<div class="bar-actions">
                 ${inStock
@@ -129,14 +141,19 @@ export class KitchenPanel extends LitElement {
           ${scanning
             ? iconButton(mdiPlus, "Add without barcode", () => this.addManually())
             : nothing}
+          ${history
+            ? nothing
+            : iconButton(mdiPackageVariantClosed, "Products", () => this.go("/products"))}
           ${history ? nothing : iconButton(mdiHistory, "History", () => this.go("/history"))}
         </div>
         ${history ? nothing : this.renderTabs()}
       </header>
       <main>
-        ${history
+        ${view === "history"
           ? html`<kitchen-history-view .hass=${this.hass} .narrow=${this.narrow}></kitchen-history-view>`
-          : this.renderInventory()}
+          : view === "products"
+            ? this.renderProducts()
+            : this.renderInventory()}
       </main>
       ${scanning && this.narrow
         ? html`<div class="bottom-bar">
@@ -152,6 +169,7 @@ export class KitchenPanel extends LitElement {
         : nothing}
       <kitchen-add-flow .hass=${this.hass}></kitchen-add-flow>
       <kitchen-package-sheet .hass=${this.hass} .warningDays=${DEFAULT_WARNING_DAYS}></kitchen-package-sheet>
+      <kitchen-product-sheet .hass=${this.hass}></kitchen-product-sheet>
     </div>`;
   }
 
@@ -239,14 +257,49 @@ export class KitchenPanel extends LitElement {
     </div>`;
   }
 
-  private renderSearch() {
+  private renderProducts() {
+    const { products, packages, status } = this.inventory.state;
+    if (status !== "ready") return this.renderInventory();
+    const inStock = new Map<string, number>();
+    for (const p of packages) inStock.set(p.product_id, (inStock.get(p.product_id) ?? 0) + 1);
+    const key = searchKey(this.query);
+    const list = [...products.values()]
+      .filter((p) => !key || searchKey(p.name).includes(key) || p.barcode?.includes(key))
+      .sort((a, b) => a.name.localeCompare(b.name, this.hass?.locale?.language));
+    return html`<div class="content">
+      ${products.size ? this.renderSearch("Search products") : nothing}
+      ${list.length
+        ? html`<ul class="card rows">
+            ${list.map((p) => {
+              const count = inStock.get(p.id) ?? 0;
+              return html`<li class="row">
+                <button type="button" class="row-main" @click=${() => this.productSheet.show(p.id)}>
+                  ${thumb(p)}
+                  <span class="text">
+                    <span class="name"><span class="name-text">${p.name}</span></span>
+                    <span class="sub">${count ? `${count} in stock` : "None in stock"}</span>
+                  </span>
+                </button>
+              </li>`;
+            })}
+          </ul>`
+        : html`<div class="state">
+            <p class="state-title">${products.size ? "No products match" : "No products yet"}</p>
+            <p class="state-text">
+              ${products.size ? "Try another name or barcode." : "Products you add show up here."}
+            </p>
+          </div>`}
+    </div>`;
+  }
+
+  private renderSearch(label = "Search food") {
     return html`<form class="search" role="search" @submit=${(ev: Event) => ev.preventDefault()}>
       <span class="search-icon">${icon(mdiMagnify)}</span>
       <input
         class="input"
         type="search"
-        aria-label="Search food"
-        placeholder="Search food"
+        aria-label=${label}
+        placeholder=${label}
         autocomplete="off"
         spellcheck="false"
         enterkeyhint="search"

@@ -9,6 +9,8 @@ export interface Product {
   name: string;
   barcode: string | null;
   image_url: string | null;
+  /** Where Kitchen copied image_url from, for crediting it. */
+  image_origin?: string | null;
   category: string | null;
   unit: string;
   shelf_life_days: Partial<Record<Location, number>>;

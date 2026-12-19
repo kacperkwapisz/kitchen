@@ -222,10 +222,21 @@ export class MockBackend {
         return { product };
       }
 
+      case "kitchen/delete_product": {
+        const product = this.product(msg.product_id);
+        if ([...this.packages.values()].some((p) => p.product_id === product.id)) {
+          throw new WsError("in_stock", "Use up or throw away its packages first");
+        }
+        this.products.delete(product.id);
+        this.changed();
+        return {};
+      }
+
       case "kitchen/set_photo": {
         // The real backend stores the file and serves it; a data URL does here.
         const product = this.product(msg.product_id);
         product.image_url = msg.image;
+        product.image_origin = null;
         this.changed();
         return { product };
       }

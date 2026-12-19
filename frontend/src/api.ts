@@ -90,6 +90,10 @@ export const updateProduct = (
 export const setProductPhoto = (hass: HomeAssistant, productId: string, image: string) =>
   ws<{ product: Product }>(hass, { type: "kitchen/set_photo", product_id: productId, image });
 
+/** Forget a product with nothing in stock; error `in_stock` otherwise. */
+export const deleteProduct = (hass: HomeAssistant, productId: string) =>
+  ws<Record<string, never>>(hass, { type: "kitchen/delete_product", product_id: productId });
+
 export const consumePackage = (hass: HomeAssistant, packageId: string, amount?: number) =>
   ws<{ package: Package | null; event_id: string }>(hass, {
     type: "kitchen/consume",

@@ -8,18 +8,27 @@ private, the same way a camera's proxy URL relies on its access token.
 
 from __future__ import annotations
 
+import asyncio
+import logging
 import re
 import secrets
 from http import HTTPStatus
 from pathlib import Path
+from urllib.parse import urlsplit
 
+import aiohttp
 from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.http import KEY_HASS
 from homeassistant.helpers.storage import STORAGE_DIR
 
+_LOGGER = logging.getLogger(__name__)
+
 URL_PREFIX = "/api/kitchen/images/"
+# Kitchen keeps its own copies of images from these hosts.
+COPY_HOSTS = frozenset({"images.openfoodfacts.org", "static.openfoodfacts.org"})
+FETCH_TIMEOUT = aiohttp.ClientTimeout(total=20)
 MAX_PHOTO_BYTES = 2 * 1024 * 1024
 _NAME = re.compile(r"^[A-Za-z0-9_-]{22}\.jpg$")
 _JPEG_START = b"\xff\xd8\xff"
@@ -33,6 +42,33 @@ def images_dir(hass: HomeAssistant) -> Path:
 def is_kitchen_image(url: str | None) -> bool:
     """Tell whether an image URL points at one of Kitchen's own photos."""
     return bool(url) and url.startswith(URL_PREFIX)
+
+
+def should_copy(url: str | None) -> bool:
+    """Tell whether Kitchen keeps its own copy of an image at this URL."""
+    if not url:
+        return False
+    parts = urlsplit(url)
+    return parts.scheme == "https" and parts.hostname in COPY_HOSTS
+
+
+async def async_fetch_jpeg(session: aiohttp.ClientSession, url: str) -> bytes | None:
+    """Download a JPEG of at most MAX_PHOTO_BYTES, or return None."""
+    try:
+        async with session.get(url, timeout=FETCH_TIMEOUT) as response:
+            if response.status != HTTPStatus.OK:
+                _LOGGER.debug("Image %s answered %s", url, response.status)
+                return None
+            data = await response.content.read(MAX_PHOTO_BYTES + 1)
+    except (aiohttp.ClientError, TimeoutError, asyncio.CancelledError) as err:
+        if isinstance(err, asyncio.CancelledError):
+            raise
+        _LOGGER.debug("Couldn't download image %s: %s", url, err)
+        return None
+    if len(data) > MAX_PHOTO_BYTES or not data.startswith(_JPEG_START):
+        _LOGGER.debug("Image %s isn't a JPEG under %s bytes", url, MAX_PHOTO_BYTES)
+        return None
+    return data
 
 
 def _write(folder: Path, name: str, data: bytes) -> None:
