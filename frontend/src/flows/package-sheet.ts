@@ -22,7 +22,6 @@ import {
 } from "../api";
 import "../components/sheet";
 import { photoThumb, showDatePicker } from "../components/parts";
-import { productPhoto } from "../photo";
 import { toast } from "../components/toast";
 import {
   addDays,
@@ -103,13 +102,13 @@ export class KitchenPackageSheet extends LitElement {
     );
   }
 
-  private async onPhoto(file: File) {
+  private async onPhoto(photo: string) {
     const product = this.group?.product;
     if (!product || !this.hass || this.savingPhoto) return;
     this.savingPhoto = true;
     this.error = undefined;
     try {
-      await setProductPhoto(this.hass, product.id, await productPhoto(file));
+      await setProductPhoto(this.hass, product.id, photo);
       haptic("success");
       toast({ message: `Saved the photo of ${product.name}` });
     } catch {
@@ -260,7 +259,7 @@ export class KitchenPackageSheet extends LitElement {
 
     return html`
       <div class="summary">
-        ${photoThumb(product, 56, (file) => this.onPhoto(file), this.savingPhoto)}
+        ${photoThumb(product, 56, (photo) => this.onPhoto(photo), this.savingPhoto)}
         <div>
           <p class="status status-${group.status}">${expirySentence(hass, group.expires)}</p>
           <p class="meta">${meta}</p>

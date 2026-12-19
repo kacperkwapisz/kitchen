@@ -2,12 +2,13 @@
 // EAN support (Chrome on Android), ZXing everywhere else (Safari, iOS).
 import { css, html, LitElement, nothing, type PropertyValues } from "lit";
 import { property, query, state } from "lit/decorators.js";
-import { mdiCameraOff, mdiFlashlight, mdiFlashlightOff, mdiLockOutline } from "@mdi/js";
+import { mdiFlashlight, mdiFlashlightOff } from "@mdi/js";
 import { define, fireEvent, haptic, icon } from "../ha";
 import { shared, tokens } from "../styles";
+import { cameraProblem, playCamera, startCamera, stopCamera, type CameraProblem } from "./camera";
 import { decodeLuminance } from "./zxing";
 
-type CameraState = "starting" | "scanning" | "insecure" | "denied" | "nocamera" | "error";
+type CameraState = "starting" | "scanning" | CameraProblem;
 
 const FORMATS = ["ean_13", "ean_8", "upc_a", "upc_e"];
 
@@ -115,49 +116,22 @@ export class KcScanner extends LitElement {
   async start() {
     this.stop();
     const run = ++this.run;
-    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-      this.camera = "insecure";
-      return;
-    }
     this.camera = "starting";
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: {
-          facingMode: { ideal: "environment" },
-          width: { ideal: 1920 },
-          height: { ideal: 1080 },
-        },
-      });
-      if (run !== this.run) {
-        stream.getTracks().forEach((t) => t.stop());
-        return;
-      }
-      this.stream = stream;
-    } catch (err) {
-      const name = (err as DOMException)?.name;
-      this.camera =
-        name === "NotAllowedError" || name === "SecurityError"
-          ? "denied"
-          : name === "NotFoundError" || name === "OverconstrainedError"
-            ? "nocamera"
-            : "error";
+    const stream = await startCamera();
+    if (typeof stream === "string") {
+      if (run === this.run) this.camera = stream;
       return;
     }
+    if (run !== this.run) {
+      stopCamera(stream);
+      return;
+    }
+    this.stream = stream;
     this.camera = "scanning";
     await this.updateComplete;
-    const video = this.video!;
-    video.srcObject = this.stream!;
-    try {
-      await video.play();
-    } catch {
-      // Autoplay is allowed for muted inline video; a failure here is retried by the loop.
-    }
-    const track = this.stream!.getVideoTracks()[0];
-    const caps = (track.getCapabilities?.() ?? {}) as { torch?: boolean };
+    const track = await playCamera(this.video!, stream);
+    const caps = (track?.getCapabilities?.() ?? {}) as { torch?: boolean };
     this.torch = caps.torch ? false : undefined;
-    // Ask for continuous focus where the camera supports it; close-ups need it.
-    track.applyConstraints({ advanced: [{ focusMode: "continuous" } as any] }).catch(() => undefined);
 
     nativeDetector ??= createNativeDetector();
     this.detector = (await nativeDetector) ?? createZxingDetector();
@@ -167,7 +141,7 @@ export class KcScanner extends LitElement {
   stop() {
     this.run++;
     window.clearTimeout(this.timer);
-    this.stream?.getTracks().forEach((t) => t.stop());
+    stopCamera(this.stream);
     this.stream = undefined;
     if (this.video) this.video.srcObject = null;
   }
@@ -217,36 +191,7 @@ export class KcScanner extends LitElement {
   }
 
   private renderProblem() {
-    const problems: Record<string, [string, string, string, boolean]> = {
-      insecure: [
-        mdiLockOutline,
-        "The camera needs a secure connection",
-        "Browsers only allow the camera on https:// addresses. Open Home Assistant through its https address, for example through Home Assistant Cloud, to scan here. You can type the barcode instead.",
-        false,
-      ],
-      denied: [
-        mdiCameraOff,
-        "Camera access is off",
-        "Allow the camera for Home Assistant in your browser or phone settings, then try again.",
-        true,
-      ],
-      nocamera: [mdiCameraOff, "No camera found", "Type the barcode instead.", false],
-      error: [
-        mdiCameraOff,
-        "The camera didn't start",
-        "Another app may be using it. Close it, then try again.",
-        true,
-      ],
-    };
-    const [path, title, text, retry] = problems[this.camera];
-    return html`<div class="problem" role="alert">
-      ${icon(path)}
-      <p class="title">${title}</p>
-      <p class="text">${text}</p>
-      ${retry
-        ? html`<button type="button" class="btn neutral" @click=${() => this.start()}>Try again</button>`
-        : nothing}
-    </div>`;
+    return cameraProblem(this.camera as CameraProblem, "You can type the barcode instead.", () => this.start());
   }
 
   protected override render() {

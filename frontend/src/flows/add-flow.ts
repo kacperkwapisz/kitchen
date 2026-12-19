@@ -26,7 +26,7 @@ import {
   updateProduct,
 } from "../api";
 import "../components/sheet";
-import { jpegDataUrl, productPhoto } from "../photo";
+import { jpegDataUrl } from "../photo";
 import { photoThumb, showDatePicker } from "../components/parts";
 import { toast } from "../components/toast";
 import {
@@ -435,13 +435,8 @@ export class KitchenAddFlow extends LitElement {
     if (value && value !== this.expires()) this.patch({ choice: "picked", picked: value });
   }
 
-  private async onProductPhoto(file: File) {
-    try {
-      const photo = await productPhoto(file);
-      if (this.draft) this.patch({ ownPhoto: photo });
-    } catch {
-      this.error = "Couldn't open that photo. Try another one.";
-    }
+  private onProductPhoto(photo: string) {
+    if (this.draft) this.patch({ ownPhoto: photo });
   }
 
   private async onPhoto(ev: Event) {
@@ -703,7 +698,7 @@ export class KitchenAddFlow extends LitElement {
         <div class="product">
           ${d.loading
             ? html`<div class="thumb big skeleton"></div>`
-            : photoThumb(productForThumb, 64, (file) => this.onProductPhoto(file))}
+            : photoThumb(productForThumb, 64, (photo) => this.onProductPhoto(photo))}
           <div class="product-text">
             <div class="field">
               <label for="name">Name</label>

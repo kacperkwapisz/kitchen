@@ -347,18 +347,16 @@ export const shared = css`
     position: relative;
     flex: none;
     align-self: flex-start;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
     border-radius: var(--kc-radius-m);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  .photo-pick input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .photo-pick:focus-within:has(input:focus-visible) {
+  .photo-pick:focus-visible {
     outline: 2px solid var(--kc-primary);
     outline-offset: 2px;
   }

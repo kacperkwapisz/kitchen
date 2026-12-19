@@ -12,5 +12,33 @@ export const jpegDataUrl = async (file: File, maxSide: number, quality = 0.85): 
   return canvas.toDataURL("image/jpeg", quality);
 };
 
-/** Product photos: small enough to store many, sharp enough for a 64 px thumb. */
-export const productPhoto = (file: File) => jpegDataUrl(file, 800, 0.8);
+/** Product photos are square, and 800 px is sharp enough for any thumbnail. */
+export const PRODUCT_PHOTO_SIZE = 800;
+
+/** The middle square of an image or video frame, as a JPEG `data:` URL. */
+export const squareJpeg = (
+  source: CanvasImageSource,
+  width: number,
+  height: number,
+  size = PRODUCT_PHOTO_SIZE,
+) => {
+  const side = Math.min(width, height);
+  const out = Math.min(size, side);
+  const canvas = document.createElement("canvas");
+  canvas.width = out;
+  canvas.height = out;
+  canvas
+    .getContext("2d")!
+    .drawImage(source, (width - side) / 2, (height - side) / 2, side, side, 0, 0, out, out);
+  return canvas.toDataURL("image/jpeg", 0.85);
+};
+
+/** A library photo cropped to its middle square, like the camera takes it. */
+export const squareFromFile = async (file: File) => {
+  const bitmap = await createImageBitmap(file);
+  try {
+    return squareJpeg(bitmap, bitmap.width, bitmap.height);
+  } finally {
+    bitmap.close();
+  }
+};

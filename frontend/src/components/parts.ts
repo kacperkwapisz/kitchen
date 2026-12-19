@@ -73,28 +73,26 @@ export const showDatePicker = (input: HTMLInputElement) => {
 };
 
 /**
- * A product thumbnail that takes a photo when tapped. The file input lets the phone
- * offer its camera or its photo library.
+ * A product thumbnail that takes a photo when tapped: Kitchen's own square camera,
+ * with the photo library one tap away. `onPhoto` gets a square JPEG `data:` URL.
  */
 export const photoThumb = (
   product: Pick<Product, "name" | "image_url" | "category"> | undefined,
   size: number,
-  onPhoto: (file: File) => void,
+  onPhoto: (photo: string) => void,
   busy = false,
 ) =>
-  html`<label class="photo-pick ${busy ? "busy" : ""}">
+  html`<button
+    type="button"
+    class="photo-pick ${busy ? "busy" : ""}"
+    aria-label=${product?.image_url ? "Change photo" : "Add photo"}
+    ?disabled=${busy}
+    @click=${async () => {
+      const { takeProductPhoto } = await import("./photo-capture");
+      const photo = await takeProductPhoto();
+      if (photo) onPhoto(photo);
+    }}
+  >
     ${thumb(product as Product | undefined, size)}
     <span class="photo-badge" aria-hidden="true">${icon(mdiCameraOutline)}</span>
-    <input
-      type="file"
-      accept="image/*"
-      aria-label=${product?.image_url ? "Change photo" : "Add photo"}
-      ?disabled=${busy}
-      @change=${(ev: Event) => {
-        const input = ev.target as HTMLInputElement;
-        const file = input.files?.[0];
-        input.value = "";
-        if (file) onPhoto(file);
-      }}
-    />
-  </label>`;
+  </button>`;

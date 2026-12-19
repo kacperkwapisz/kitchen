@@ -9,7 +9,6 @@ import "../components/sheet";
 import { toast } from "../components/toast";
 import { formatNumber, locationPhrase } from "../format";
 import { define, haptic, icon } from "../ha";
-import { productPhoto } from "../photo";
 import { InventoryController } from "../store";
 import { shared, tokens } from "../styles";
 import type { HomeAssistant, Product } from "../types";
@@ -143,13 +142,13 @@ export class KitchenProductSheet extends LitElement {
     this.details = { ...this.details, [key]: (ev.target as HTMLInputElement | HTMLSelectElement).value };
   }
 
-  private async onPhoto(file: File) {
+  private async onPhoto(photo: string) {
     const product = this.product;
     if (!product || !this.hass || this.busy) return;
     this.busy = "photo";
     this.error = undefined;
     try {
-      await setProductPhoto(this.hass, product.id, await productPhoto(file));
+      await setProductPhoto(this.hass, product.id, photo);
       haptic("success");
       toast({ message: `Saved the photo of ${product.name}` });
     } catch {
@@ -220,7 +219,7 @@ export class KitchenProductSheet extends LitElement {
 
     return html`
       <div class="summary">
-        ${photoThumb(product, 56, (file) => this.onPhoto(file), this.busy === "photo")}
+        ${photoThumb(product, 56, (photo) => this.onPhoto(photo), this.busy === "photo")}
         <div>
           <p class="stock">${stock.length ? stock.join(", ") : "None in stock"}</p>
           ${product.image_url

@@ -52,10 +52,6 @@ export class KitchenPanel extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
-    // Home Assistant pads custom panels for the notch and home indicator
-    // unless the panel is registered with `handle_safe_area`. When it doesn't,
-    // the header and bottom bar paint under them instead.
-    this.toggleAttribute("own-safe-area", !this.parentElement?.style.paddingBottom);
     rerenderWhenDefined(this, ["ha-menu-button", "ha-icon-button", "ha-svg-icon", "ha-spinner"]);
   }
 
@@ -355,20 +351,26 @@ export class KitchenPanel extends LitElement {
         color: var(--kc-text);
         background: var(--kc-background);
       }
+      /* Pinned to the visible area, like Home Assistant's own top bar, so only
+         the list scrolls: the page itself never gets taller than the screen,
+         whatever padding Home Assistant puts around the panel. */
       .app {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        right: 0;
+        width: var(--ha-top-app-bar-width, 100%);
         display: flex;
         flex-direction: column;
-        height: calc(
-          100dvh - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px)
-        );
+        padding-left: var(--safe-area-content-inset-left, 0px);
+        padding-right: var(--safe-area-content-inset-right, 0px);
+        box-sizing: border-box;
+        background: var(--kc-background);
       }
-      :host([own-safe-area]) .app {
-        height: 100dvh;
-      }
-      :host([own-safe-area]) .toolbar {
+      .app > .toolbar {
         padding-top: var(--kc-safe-top);
       }
-      :host([own-safe-area]) .bottom-bar {
+      .app > .bottom-bar {
         padding-bottom: calc(var(--kc-space-2) + var(--kc-safe-bottom));
       }
       .toolbar {
