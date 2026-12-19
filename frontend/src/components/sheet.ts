@@ -7,18 +7,24 @@ import { property, query } from "lit/decorators.js";
 import { mdiClose } from "@mdi/js";
 import { define, fireEvent, iconButton } from "../ha";
 import { shared, tokens } from "../styles";
-import { KcToastStack, pushToastHost, removeToastHost, type ToastHost, type ToastOptions } from "./toast";
+import { enablePressStates, SHEET_IN, SHEET_OUT } from "../motion";
+import { KcToastStack, pushToastHost, removeToastHost, toast, type ToastHost, type ToastOptions } from "./toast";
 
 const NARROW = "(max-width: 600px)";
 const narrowCss = unsafeCSS(NARROW);
-const DURATION_IN = 300;
-const DURATION_OUT = 200;
+const DURATION_IN = unsafeCSS(`${SHEET_IN}ms`);
+const DURATION_OUT = unsafeCSS(`${SHEET_OUT}ms`);
 
 export class KcSheet extends LitElement implements ToastHost {
   @property({ type: Boolean, reflect: true }) open = false;
   @property() heading = "";
   /** Hide the heading text but keep it as the dialog's name. */
   @property({ type: Boolean, attribute: "hide-heading" }) hideHeading = false;
+
+  constructor() {
+    super();
+    enablePressStates(this);
+  }
 
   override connectedCallback() {
     super.connectedCallback();
@@ -30,7 +36,7 @@ export class KcSheet extends LitElement implements ToastHost {
   @query("kc-toast-stack") private toasts!: KcToastStack;
 
   private closing?: number;
-  private drag?: { y: number; t: number; dy: number; id: number };
+  private drag?: { y: number; t: number; dy: number; id: number; from: number };
 
   showToast(options: ToastOptions) {
     this.toasts?.showToast(options);
@@ -40,35 +46,45 @@ export class KcSheet extends LitElement implements ToastHost {
   close() {
     if (!this.dialog?.open || this.closing) return;
     this.dataset.state = "closing";
-    removeToastHost(this);
+    this.drag = undefined;
+    this.panel.style.transition = "";
     this.panel.style.transform = "";
+    // A toast still showing here (say "Used up …" with its Undo) moves to the
+    // page instead of leaving with the sheet.
+    const toasts = this.toasts?.release() ?? [];
+    removeToastHost(this);
+    toasts.forEach((t) => toast(t));
     this.closing = window.setTimeout(() => {
       this.closing = undefined;
       this.dialog.close();
       delete this.dataset.state;
       this.open = false;
       fireEvent(this, "closed");
-    }, DURATION_OUT);
+    }, SHEET_OUT);
+  }
+
+  private show() {
+    if (this.closing) {
+      // Opened again while closing: turn around from where it is.
+      window.clearTimeout(this.closing);
+      this.closing = undefined;
+    } else if (this.dialog.open) {
+      return;
+    } else {
+      this.dataset.state = "entering";
+      this.dialog.showModal();
+      // Settle the start position now, so the transition starts on this frame.
+      void getComputedStyle(this.panel).transform;
+    }
+    removeToastHost(this);
+    pushToastHost(this);
+    this.dataset.state = "open";
   }
 
   protected override updated(changed: PropertyValues<this>) {
     if (!changed.has("open")) return;
-    if (this.open && !this.dialog.open) {
-      window.clearTimeout(this.closing);
-      this.closing = undefined;
-      this.dataset.state = "entering";
-      this.dialog.showModal();
-      pushToastHost(this);
-      // Two frames, so the start position paints before the transition.
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          if (this.dataset.state === "entering") this.dataset.state = "open";
-        }),
-      );
-    } else if (!this.open && this.dialog.open) {
-      this.open = true;
-      this.close();
-    }
+    if (this.open) this.show();
+    else this.close();
   }
 
   override disconnectedCallback() {
@@ -85,11 +101,14 @@ export class KcSheet extends LitElement implements ToastHost {
   // Drag down on the handle or header to dismiss: follows the finger, and a
   // quick flick is enough.
   private onPointerDown(ev: PointerEvent) {
-    if (!matchMedia(NARROW).matches || this.drag || ev.button !== 0) return;
+    if (!matchMedia(NARROW).matches || this.drag || this.closing || ev.button !== 0) return;
     if ((ev.target as HTMLElement).closest("button, a, input, ha-icon-button")) return;
-    this.drag = { y: ev.clientY, t: performance.now(), dy: 0, id: ev.pointerId };
+    // Caught while still sliding in: hold it where it is.
+    const from = Math.max(0, new DOMMatrix(getComputedStyle(this.panel).transform).m42);
+    this.drag = { y: ev.clientY, t: performance.now(), dy: 0, id: ev.pointerId, from };
     (ev.currentTarget as HTMLElement).setPointerCapture(ev.pointerId);
     this.panel.style.transition = "none";
+    if (from) this.panel.style.transform = `translateY(${from}px)`;
   }
 
   private onPointerMove(ev: PointerEvent) {
@@ -97,7 +116,8 @@ export class KcSheet extends LitElement implements ToastHost {
     const dy = ev.clientY - this.drag.y;
     this.drag.dy = dy;
     // Dragging up past the top meets more and more resistance.
-    const offset = dy > 0 ? dy : -Math.sqrt(-dy) * 2;
+    const y = this.drag.from + dy;
+    const offset = y > 0 ? y : -Math.sqrt(-y) * 2;
     this.panel.style.transform = `translateY(${offset}px)`;
   }
 
@@ -121,6 +141,7 @@ export class KcSheet extends LitElement implements ToastHost {
       @close=${() => {
         // Closed by the browser (for example Escape twice): keep state in sync.
         if (this.open && !this.closing) {
+          delete this.dataset.state;
           this.open = false;
           removeToastHost(this);
           fireEvent(this, "closed");
@@ -180,12 +201,13 @@ export class KcSheet extends LitElement implements ToastHost {
       dialog::backdrop {
         background: transparent;
       }
+      /* The scrim and the panel move as one: same duration, same curve. */
       .scrim {
         position: absolute;
         inset: 0;
         background: rgba(0, 0, 0, 0.4);
         opacity: 0;
-        transition: opacity ${DURATION_IN}ms ease;
+        transition: opacity ${DURATION_IN} var(--kc-ease-drawer);
       }
       .panel {
         position: absolute;
@@ -193,19 +215,16 @@ export class KcSheet extends LitElement implements ToastHost {
         flex-direction: column;
         background: var(--kc-surface);
         box-shadow: 0 8px 40px rgba(0, 0, 0, 0.24);
-        transition: transform ${DURATION_IN}ms var(--kc-ease-drawer);
+        transition: transform ${DURATION_IN} var(--kc-ease-drawer);
         overflow: hidden;
         isolation: isolate;
       }
       :host([data-state="open"]) .scrim {
         opacity: 1;
       }
-      :host([data-state="closing"]) .scrim {
-        opacity: 0;
-        transition-duration: ${DURATION_OUT}ms;
-      }
+      :host([data-state="closing"]) .scrim,
       :host([data-state="closing"]) .panel {
-        transition-duration: ${DURATION_OUT}ms;
+        transition-duration: ${DURATION_OUT};
       }
 
       /* Phones: a bottom sheet. */
@@ -217,6 +236,10 @@ export class KcSheet extends LitElement implements ToastHost {
           max-height: calc(100dvh - var(--kc-safe-top) - var(--kc-space-6));
           border-radius: var(--kc-radius-sheet) var(--kc-radius-sheet) 0 0;
           transform: translateY(100%);
+          /* Surface below the bottom edge, so pulling the sheet up opens no gap. */
+          box-shadow:
+            0 120px 0 0 var(--kc-surface),
+            0 8px 40px rgba(0, 0, 0, 0.24);
         }
         .footer {
           padding-bottom: calc(var(--kc-space-3) + var(--kc-safe-bottom));
@@ -310,11 +333,17 @@ export class KcSheet extends LitElement implements ToastHost {
         z-index: 1;
       }
 
+      /* Reduced motion: a short fade, no slide. */
       @media (prefers-reduced-motion: reduce) {
         .panel {
-          transform: none !important;
+          transform: none;
           opacity: 0;
-          transition: opacity ${DURATION_IN}ms ease;
+        }
+        .panel,
+        .scrim,
+        :host([data-state="closing"]) .panel,
+        :host([data-state="closing"]) .scrim {
+          transition: opacity var(--kc-duration-fast) ease-out;
         }
         :host([data-state="open"]) .panel {
           opacity: 1;

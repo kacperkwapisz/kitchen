@@ -131,7 +131,13 @@ export class KcPhotoCapture extends LitElement {
         ${this.view === "review" && this.photo
           ? html`<img src=${this.photo} alt="The photo you took" />`
           : live
-            ? html`<video playsinline muted autoplay aria-hidden="true"></video>
+            ? html`<video
+                  playsinline
+                  muted
+                  autoplay
+                  aria-hidden="true"
+                  @playing=${(ev: Event) => (ev.target as HTMLElement).classList.add("playing")}
+                ></video>
                 ${this.view === "starting" ? html`<p class="hint">Starting the camera…</p>` : nothing}
                 ${this.torch !== undefined
                   ? html`<button
@@ -200,6 +206,15 @@ export class KcPhotoCapture extends LitElement {
         object-fit: cover;
         display: block;
       }
+      /* The picture fades up from black once the camera delivers it. The photo
+         you took shows at once: it is the frame you just saw. */
+      video {
+        opacity: 0;
+        transition: opacity 200ms ease-out;
+      }
+      video.playing {
+        opacity: 1;
+      }
       .hint {
         position: absolute;
         inset: auto 0 var(--kc-space-3);
@@ -221,6 +236,11 @@ export class KcPhotoCapture extends LitElement {
         background: rgba(0, 0, 0, 0.45);
         color: #fff;
         cursor: pointer;
+        touch-action: manipulation;
+        transition: transform var(--kc-duration-press) var(--kc-ease-out);
+      }
+      .torch:active {
+        transform: scale(0.95);
       }
       .torch[aria-pressed="true"] {
         background: #fff;
@@ -264,7 +284,7 @@ export class KcPhotoCapture extends LitElement {
         transition: transform var(--kc-duration-press) var(--kc-ease-out);
       }
       .shutter:active:not(:disabled) {
-        transform: scale(0.94);
+        transform: scale(0.95);
       }
       .shutter:disabled {
         opacity: 0.4;
@@ -288,6 +308,12 @@ export class KcPhotoCapture extends LitElement {
         color: var(--kc-text);
         font-size: var(--kc-font-l);
         font-weight: var(--kc-weight-medium);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .torch:active,
+        .shutter:active:not(:disabled) {
+          transform: none;
+        }
       }
       .problem .text {
         margin: 0 0 var(--kc-space-2);

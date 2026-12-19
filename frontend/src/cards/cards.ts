@@ -3,6 +3,7 @@
 // elements are bundled.
 import { css, html, LitElement, nothing, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
+import { repeat } from "lit/directives/repeat.js";
 import { html as staticHtml, literal } from "lit/static-html.js";
 import { mdiBarcodeScan, mdiMinus, mdiPlus } from "@mdi/js";
 import { addOne, quickUse, quickUsesOne } from "../actions";
@@ -16,6 +17,7 @@ import type { KitchenPackageSheet } from "../flows/package-sheet";
 import { DEFAULT_WARNING_DAYS, daysLeft, formatNumber, isPieces, locationName, quantityText } from "../format";
 import { groupPackages, type PackageGroup } from "../group";
 import { define, haHas, icon, iconButton, navigate, rerenderWhenDefined } from "../ha";
+import { enablePressStates } from "../motion";
 import { InventoryController } from "../store";
 import { shared, tokens } from "../styles";
 import type { HomeAssistant, Location } from "../types";
@@ -55,6 +57,11 @@ abstract class KitchenCard<C extends BaseConfig> extends LitElement {
 
   protected inventory = new InventoryController(this, () => this.hass);
 
+  constructor() {
+    super();
+    enablePressStates(this);
+  }
+
   abstract setConfig(config: C): void;
 
   override connectedCallback() {
@@ -75,8 +82,8 @@ abstract class KitchenCard<C extends BaseConfig> extends LitElement {
   protected renderStatus(): TemplateResult | undefined {
     const { status, error } = this.inventory.state;
     if (status === "loading") {
-      return html`<div class="loading" aria-busy="true">
-        ${[0, 1, 2].map(() => html`<div class="skeleton"></div>`)}
+      return html`<div class="loading kc-loading" aria-busy="true">
+        ${[0, 1, 2].map(() => html`<div class="skeleton kc-skeleton"></div>`)}
       </div>`;
     }
     if (status === "error") {
@@ -225,12 +232,15 @@ export class KitchenExpiringCard extends KitchenCard<ExpiringConfig> {
     return html`${card(
         shown.length
           ? html`<ul class="rows">
-                ${shown.map((g) =>
-                  groupRow(this.hass, g, {
-                    showLocation: location === "all",
-                    onOpen: this.openGroup,
-                    onQuickUse: (group) => quickUse(this.hass!, group),
-                  }),
+                ${repeat(
+                  shown,
+                  (g) => g.key,
+                  (g) =>
+                    groupRow(this.hass, g, {
+                      showLocation: location === "all",
+                      onOpen: this.openGroup,
+                      onQuickUse: (group) => quickUse(this.hass!, group),
+                    }),
                 )}
               </ul>
               ${rest > 0
@@ -333,8 +343,10 @@ export class KitchenLocationCard extends KitchenCard<LocationConfig> {
     return html`${card(
         groups.length
           ? html`<ul class="rows location">
-              ${groups.map((g) =>
-                groupRow(this.hass, g, { onOpen: this.openGroup, trailing: this.trailing(g) }),
+              ${repeat(
+                groups,
+                (g) => g.key,
+                (g) => groupRow(this.hass, g, { onOpen: this.openGroup, trailing: this.trailing(g) }),
               )}
             </ul>`
           : this.renderState(`The ${location} is empty.`),

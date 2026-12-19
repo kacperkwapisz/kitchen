@@ -1,6 +1,7 @@
 // The Kitchen panel: inventory by location, search, scanning and history.
 import { css, html, LitElement, nothing, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
+import { repeat } from "lit/directives/repeat.js";
 import {
   mdiArrowLeft,
   mdiBarcodeScan,
@@ -24,6 +25,7 @@ import type { KitchenPackageSheet } from "../flows/package-sheet";
 import { DEFAULT_WARNING_DAYS, locationName, searchKey } from "../format";
 import { filterGroups, groupPackages, sectionGroups, type PackageGroup } from "../group";
 import { define, icon, iconButton, menuButton, navigate, rerenderWhenDefined, spinner } from "../ha";
+import { enablePressStates, ListMotion } from "../motion";
 import { InventoryController } from "../store";
 import { shared, tokens } from "../styles";
 import type { HomeAssistant, Location } from "../types";
@@ -49,6 +51,15 @@ export class KitchenPanel extends LitElement {
   @state() private query = "";
 
   private inventory = new InventoryController(this, () => this.hass);
+
+  constructor() {
+    super();
+    enablePressStates(this);
+    // Rows used up, added or re-sorted glide to their places.
+    new ListMotion(this, () =>
+      this.inventory.state.status === "ready" ? this.inventory.state : undefined,
+    );
+  }
 
   override connectedCallback() {
     super.connectedCallback();
@@ -215,13 +226,13 @@ export class KitchenPanel extends LitElement {
       </div>`;
     }
     if (status === "loading") {
-      return html`<div class="content" aria-busy="true">
-        <div class="search-skeleton"></div>
+      return html`<div class="content kc-loading" aria-busy="true">
+        <div class="search-skeleton kc-skeleton"></div>
         <div class="section">
-          <div class="section-title skeleton-text"></div>
+          <div class="section-title skeleton-text kc-skeleton"></div>
           <div class="card">
             ${[0, 1, 2, 3, 4].map(
-              () => html`<div class="row skeleton-row">
+              () => html`<div class="row skeleton-row kc-skeleton">
                 <span class="thumb"></span><span class="lines"><span></span><span></span></span>
               </div>`,
             )}
@@ -238,18 +249,27 @@ export class KitchenPanel extends LitElement {
     return html`<div class="content">
       ${packages.length ? this.renderSearch() : nothing}
       ${sections.length
-        ? sections.map(
-            (section) => html`<section class="section" aria-labelledby="s-${section.id}">
+        ? repeat(
+            sections,
+            (section) => section.id,
+            (section) => html`<section
+              class="section"
+              aria-labelledby="s-${section.id}"
+              data-flip="section-${section.id}"
+            >
               <h2 class="section-title" id="s-${section.id}">
                 ${section.title} <span class="section-count">${section.groups.length}</span>
               </h2>
-              <ul class="card rows">
-                ${section.groups.map((g) =>
-                  groupRow(this.hass, g, {
-                    showLocation: this.tab === "all",
-                    onOpen: this.openGroup,
-                    onQuickUse: this.quickUse,
-                  }),
+              <ul class="card rows" data-flip-box="section-${section.id}">
+                ${repeat(
+                  section.groups,
+                  (g) => g.key,
+                  (g) =>
+                    groupRow(this.hass, g, {
+                      showLocation: this.tab === "all",
+                      onOpen: this.openGroup,
+                      onQuickUse: this.quickUse,
+                    }),
                 )}
               </ul>
             </section>`,
@@ -454,6 +474,16 @@ export class KitchenPanel extends LitElement {
       .tab[aria-selected="true"]::after {
         transform: none;
       }
+      @media (prefers-reduced-motion: reduce) {
+        .tab::after {
+          transform: none;
+          opacity: 0;
+          transition: opacity var(--kc-duration-fast) ease-out;
+        }
+        .tab[aria-selected="true"]::after {
+          opacity: 1;
+        }
+      }
       .tab:focus-visible {
         outline: 2px solid var(--kc-text);
         outline-offset: -4px;
@@ -603,16 +633,6 @@ export class KitchenPanel extends LitElement {
         width: 70%;
         height: 14px;
       }
-      .skeleton-row,
-      .search-skeleton,
-      .skeleton-text {
-        animation: kc-pulse 1.2s ease-in-out infinite;
-      }
-      @keyframes kc-pulse {
-        50% {
-          opacity: 0.55;
-        }
-      }
 
       .bottom-bar {
         flex: none;
@@ -626,13 +646,6 @@ export class KitchenPanel extends LitElement {
       }
       .bottom-bar .btn {
         padding: 0 var(--kc-space-3);
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .skeleton-row,
-        .search-skeleton,
-        .skeleton-text {
-          animation: none;
-        }
       }
     `,
   ];

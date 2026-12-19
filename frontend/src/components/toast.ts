@@ -68,6 +68,8 @@ export const toast = (options: ToastOptions) => {
 interface Item extends ToastOptions {
   id: number;
   shown: boolean;
+  /** When it hides, in performance.now() time. */
+  until: number;
 }
 
 let nextId = 0;
@@ -77,7 +79,8 @@ export class KcToastStack extends LitElement implements ToastHost {
   private timers = new Map<number, number>();
 
   showToast(options: ToastOptions) {
-    const item: Item = { ...options, id: ++nextId, shown: false };
+    const duration = options.duration ?? 4000;
+    const item: Item = { ...options, id: ++nextId, shown: false, until: performance.now() + duration };
     // One toast at a time, like Home Assistant: the newest replaces the rest.
     this.items.forEach((i) => this.hide(i.id));
     this.items = [...this.items, item];
@@ -89,8 +92,20 @@ export class KcToastStack extends LitElement implements ToastHost {
     );
     this.timers.set(
       item.id,
-      window.setTimeout(() => this.hide(item.id), options.duration ?? 4000),
+      window.setTimeout(() => this.hide(item.id), duration),
     );
+  }
+
+  /** Hide the toasts still running and return them, to show somewhere else. */
+  release(): ToastOptions[] {
+    const now = performance.now();
+    const running = this.items.filter((i) => this.timers.has(i.id));
+    running.forEach((i) => this.hide(i.id));
+    return running.map(({ message, action, until }) => ({
+      message,
+      action,
+      duration: Math.max(2000, until - now),
+    }));
   }
 
   private hide(id: number) {

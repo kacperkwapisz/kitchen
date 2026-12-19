@@ -138,7 +138,7 @@ export class KitchenHistoryView extends LitElement {
 
   protected override render() {
     if (this.status === "loading") {
-      return html`<div class="content center">${spinner("Loading history")}</div>`;
+      return html`<div class="content center kc-loading">${spinner("Loading history")}</div>`;
     }
     if (this.status === "error") {
       return html`<div class="content center">
