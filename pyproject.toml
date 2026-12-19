@@ -1,6 +1,6 @@
 [project]
 name = "kitchen"
-version = "0.4.0"
+version = "0.4.1"
 description = "Food inventory for Home Assistant: fridge, freezer and pantry, with expiry dates."
 license = "GPL-3.0-only"
 requires-python = ">=3.14.2"

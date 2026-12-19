@@ -3,6 +3,12 @@
 Kitchen uses [semantic versions](https://semver.org): a major version for breaking or
 substantial releases, a minor version for new features, a patch version for fixes.
 
+## 0.4.1 - 2026-12-19
+
+### Fixed
+
+- Sheets on iPhone no longer slide in past their place and jump back.
+
 ## 0.4.0 - 2026-12-19
 
 ### Added
