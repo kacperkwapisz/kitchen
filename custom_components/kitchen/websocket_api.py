@@ -23,6 +23,7 @@ from .manager import (
 )
 from .model import (
     KEEP,
+    LABELS,
     Location,
     ProductInStockError,
     UndoConflictError,
@@ -249,6 +250,8 @@ def ws_suggest_expiry(
     )
 
 
+LABELS_SCHEMA = [probatio.In(LABELS)]
+
 PRODUCT_SCHEMA = probatio.Schema(
     {
         probatio.Required("name"): probatio.All(cv.string, probatio.Length(min=1)),
@@ -256,6 +259,7 @@ PRODUCT_SCHEMA = probatio.Schema(
         probatio.Optional("image_url"): probatio.Any(None, cv.string),
         probatio.Optional("category"): probatio.Any(None, cv.string),
         probatio.Optional("unit"): probatio.Any(None, cv.string),
+        probatio.Optional("labels"): LABELS_SCHEMA,
     },
     extra=probatio.REMOVE_EXTRA,
 )
@@ -311,6 +315,7 @@ def ws_add(
         probatio.Optional("category"): probatio.Any(None, cv.string),
         probatio.Optional("unit"): probatio.All(cv.string, probatio.Length(min=1)),
         probatio.Optional("package_quantity"): probatio.Any(None, POSITIVE),
+        probatio.Optional("labels"): LABELS_SCHEMA,
     }
 )
 @kitchen_command
@@ -330,6 +335,7 @@ def ws_update_product(
             "category",
             "unit",
             "package_quantity",
+            "labels",
         )
         if key in msg
     }

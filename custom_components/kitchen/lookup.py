@@ -47,6 +47,8 @@ class ProductInfo:
     quantity_text: str | None = None
     categories: tuple[str, ...] = field(default_factory=tuple)
     """Open Food Facts category tags, or UPCitemdb's category path."""
+    labels: tuple[str, ...] = field(default_factory=tuple)
+    """Open Food Facts label tags, such as en:no-gluten."""
 
 
 def normalize_barcode(barcode: str) -> str:
@@ -161,6 +163,7 @@ class ProductLookup:
             "brands",
             "quantity",
             "categories_tags",
+            "labels_tags",
             "image_front_url",
             "image_url",
         ]
@@ -183,6 +186,7 @@ class ProductLookup:
             return None
         brands = _text(product.get("brands"))
         tags = product.get("categories_tags")
+        labels = product.get("labels_tags")
         return ProductInfo(
             barcode=barcode,
             name=name,
@@ -193,6 +197,9 @@ class ProductLookup:
             quantity_text=_text(product.get("quantity")),
             categories=tuple(t for t in tags if isinstance(t, str))
             if isinstance(tags, list)
+            else (),
+            labels=tuple(t for t in labels if isinstance(t, str))
+            if isinstance(labels, list)
             else (),
         )
 
