@@ -21,6 +21,13 @@ def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
     """Let Home Assistant load the integration from custom_components."""
 
 
+@pytest.fixture(autouse=True)
+def no_retry_waits() -> Generator[None]:
+    """Retry failed lookups at once, so tests don't wait."""
+    with patch("custom_components.kitchen.lookup.RETRY_DELAYS", (0, 0)):
+        yield
+
+
 @pytest.fixture
 def mock_setup_entry() -> Generator[AsyncMock]:
     """Override async_setup_entry."""

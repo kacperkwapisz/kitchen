@@ -38,8 +38,48 @@ export const fetchHistory = (hass: HomeAssistant, limit = 50, before?: string) =
     ...(before ? { before } : {}),
   });
 
+// Waits before the second and third try of a command that didn't get an answer.
+const RETRY_DELAYS = [700, 1500];
+// Errors that are Kitchen's real answer, so asking again changes nothing. The
+// server already tries each product database three times before lookup_failed.
+const FINAL_ERRORS = new Set(["invalid_format", "lookup_failed"]);
+
+/** Resolve once Home Assistant's connection is back, or after `ms`. */
+const connectionBack = (hass: HomeAssistant, ms: number) =>
+  new Promise<void>((resolve) => {
+    const conn = hass.connection;
+    if (conn.connected !== false || !conn.addEventListener) {
+      setTimeout(resolve, ms);
+      return;
+    }
+    const done = () => {
+      clearTimeout(timer);
+      conn.removeEventListener?.("ready", done);
+      resolve();
+    };
+    const timer = setTimeout(done, 5000);
+    conn.addEventListener("ready", done);
+  });
+
+/**
+ * Send a command, sending it again up to two more times when the connection
+ * dropped, as it can while the Companion app's scanner is open.
+ */
+const wsWithRetry = async <T>(hass: HomeAssistant, msg: Record<string, unknown>) => {
+  for (const delay of [...RETRY_DELAYS, undefined]) {
+    try {
+      return await ws<T>(hass, msg);
+    } catch (err) {
+      const code = errorCode(err);
+      if (delay === undefined || (code && FINAL_ERRORS.has(code))) throw err;
+      await connectionBack(hass, delay);
+    }
+  }
+  throw new Error("unreachable");
+};
+
 export const lookupBarcode = (hass: HomeAssistant, barcode: string) =>
-  ws<LookupResult>(hass, { type: "kitchen/lookup", barcode });
+  wsWithRetry<LookupResult>(hass, { type: "kitchen/lookup", barcode });
 
 /** Suggest a date for a known product, or for a category on a first scan. */
 export const suggestExpiry = (

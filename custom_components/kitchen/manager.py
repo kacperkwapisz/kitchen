@@ -359,6 +359,7 @@ class KitchenManager:
             try:
                 info = await self._lookup_client().async_lookup(barcode)
             except ProductLookupError as err:
+                _LOGGER.warning("Couldn't look up barcode %s: %s", barcode, err)
                 raise LookupFailedError(str(err)) from err
             if len(self._lookup_cache) >= LOOKUP_CACHE_SIZE:
                 self._lookup_cache.pop(next(iter(self._lookup_cache)))
@@ -386,6 +387,10 @@ class KitchenManager:
         name = str(details["name"]).strip()
         if not name:
             raise ValueError("name must not be empty")
+        # Without a barcode, a known name is the same product, like the services
+        # treat it, so its learned dates and usual amount still apply.
+        if not barcode and (product := self.inventory.find_product_by_name(name)):
+            return product
         source = ProductSource.MANUAL
         if barcode:
             hit, info = self._cached_info(barcode)

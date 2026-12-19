@@ -97,6 +97,9 @@ export interface HassConnection {
     callback: (message: T) => void,
     message: Record<string, unknown>,
   ): Promise<() => Promise<void>>;
+  connected?: boolean;
+  addEventListener?(event: "ready", callback: () => void): void;
+  removeEventListener?(event: "ready", callback: () => void): void;
 }
 
 export interface HomeAssistant {

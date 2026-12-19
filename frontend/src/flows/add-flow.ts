@@ -251,7 +251,11 @@ export class KitchenAddFlow extends LitElement {
     this.draft = draft;
     this.error = undefined;
     try {
-      const lookup = await lookupBarcode(this.hass!, code);
+      // A product Kitchen knows needs no lookup, so it can't fail.
+      const local = this.productByBarcode(code);
+      const lookup: LookupResult = local
+        ? { product: local, suggestion: null, source: "kitchen" }
+        : await lookupBarcode(this.hass!, code);
       if (this.draft !== draft) return;
       const { product, suggestion } = lookup;
       const known = product ?? undefined;
@@ -389,6 +393,41 @@ export class KitchenAddFlow extends LitElement {
 
   private patch(changes: Partial<Draft>) {
     this.draft = { ...this.draft!, ...changes };
+  }
+
+  /**
+   * A typed name that matches a known product links the draft to it, so its
+   * learned date, photo and usual amount show up before saving.
+   */
+  private onName(name: string) {
+    const d = this.draft!;
+    if (d.barcode) {
+      this.patch({ name });
+      return;
+    }
+    const key = searchKey(name.trim());
+    const known = key
+      ? [...this.products.values()].find((p) => searchKey(p.name) === key)
+      : undefined;
+    if (known?.id === d.productId) {
+      this.patch({ name });
+      return;
+    }
+    const suggested = d.choice === "suggested";
+    this.draft = {
+      ...d,
+      name,
+      productId: known?.id,
+      originalName: undefined,
+      imageUrl: known?.image_url ?? undefined,
+      category: known?.category ?? undefined,
+      pieces: known?.package_quantity ?? 1,
+      showPieces: Boolean(known?.package_quantity && isPieces(known)),
+      location: (known && !this.defaultLocation && this.usualLocation(known)) || d.location,
+      suggestion: undefined,
+      choice: suggested ? "none" : d.choice,
+    };
+    if (known) this.loadSuggestion();
   }
 
   private setLocation(location: Location) {
@@ -730,7 +769,7 @@ export class KitchenAddFlow extends LitElement {
                 placeholder=${d.loading ? "Looking it up…" : ""}
                 .value=${d.name}
                 ?disabled=${d.loading}
-                @input=${(ev: Event) => this.patch({ name: (ev.target as HTMLInputElement).value })}
+                @input=${(ev: Event) => this.onName((ev.target as HTMLInputElement).value)}
               />
               ${d.barcode
                 ? nothing
@@ -742,7 +781,10 @@ export class KitchenAddFlow extends LitElement {
               ${d.loading
                 ? html`<span class="skeleton-line kc-skeleton"></span>`
                 : d.lookupFailed
-                  ? "Lookup failed. Type the name and tap the picture to add a photo."
+                  ? html`Lookup failed. Type the name and tap the picture to add a photo.
+                      <button type="button" class="link" @click=${() => d.barcode && this.lookup(d.barcode)}>
+                        Try the lookup again
+                      </button>`
                   : d.barcode && source === "none"
                     ? "Not found in the product databases. Type the name and tap the picture to add a photo."
                     : [d.detail, sourceText].filter(Boolean).join(". ")}
