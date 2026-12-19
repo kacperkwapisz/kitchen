@@ -211,7 +211,8 @@ async def ws_lookup(
 @websocket_api.websocket_command(
     {
         probatio.Required("type"): "kitchen/suggest_expiry",
-        probatio.Required("product_id"): cv.string,
+        probatio.Exclusive("product_id", "subject"): cv.string,
+        probatio.Exclusive("category", "subject"): cv.string,
         probatio.Required("location"): LOCATION,
     }
 )
@@ -222,9 +223,21 @@ def ws_suggest_expiry(
     msg: dict[str, Any],
     manager: KitchenManager,
 ) -> None:
-    """Suggest an expiry date for a product in a location."""
-    product = manager.inventory.get_product(msg["product_id"])
-    connection.send_result(msg["id"], manager.suggest_expiry(product, msg["location"]))
+    """Suggest an expiry date for a product, or a category, in a location."""
+    if "product_id" not in msg and "category" not in msg:
+        connection.send_error(
+            msg["id"], websocket_api.ERR_INVALID_FORMAT, "Send product_id or category"
+        )
+        return
+    product = (
+        manager.inventory.get_product(msg["product_id"])
+        if "product_id" in msg
+        else None
+    )
+    connection.send_result(
+        msg["id"],
+        manager.suggest_expiry(product, msg["location"], msg.get("category")),
+    )
 
 
 PRODUCT_SCHEMA = probatio.Schema(

@@ -6,16 +6,19 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from .const import DOMAIN, SIGNAL_UPDATED
+from .const import CONF_SHOPPING_LIST, DOMAIN, SIGNAL_UPDATED
 from .manager import KitchenManager
 from .panel import async_register_frontend, async_unregister_frontend
 from .services import async_setup_services
 from .store import KitchenStore
 from .websocket_api import async_register_websocket_commands
+
+DEFAULT_SHOPPING_LIST = "todo.shopping_list"
 
 PLATFORMS: list[Platform] = [Platform.CALENDAR, Platform.SENSOR, Platform.TODO]
 
@@ -33,6 +36,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: KitchenConfigEntry) -> bool:
     """Set up Kitchen from a config entry."""
+    _async_default_shopping_list(hass, entry)
     store = KitchenStore(hass)
     await store.async_load()
     integration = await async_get_integration(hass, DOMAIN)
@@ -44,6 +48,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: KitchenConfigEntry) -> b
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await async_register_frontend(hass)
     return True
+
+
+def _async_default_shopping_list(
+    hass: HomeAssistant, entry: KitchenConfigEntry
+) -> None:
+    """Use Home Assistant's own shopping list until the options are first saved."""
+    if entry.options or er.async_get(hass).async_get(DEFAULT_SHOPPING_LIST) is None:
+        return
+    hass.config_entries.async_update_entry(
+        entry, options={CONF_SHOPPING_LIST: DEFAULT_SHOPPING_LIST}
+    )
 
 
 async def _async_options_updated(

@@ -236,6 +236,14 @@ async def test_suggest_expiry(client: Client, manager: KitchenManager) -> None:
         await client.error("suggest_expiry", product_id="missing", location="fridge")
         == "not_found"
     )
+    # A first scan has no product yet: the lookup's category is enough.
+    assert await client.result(
+        "suggest_expiry", category="dairy", location="fridge"
+    ) == {"expires": "2026-12-26", "shelf_life_days": 7, "basis": "category"}
+    assert await client.result(
+        "suggest_expiry", category="unknown", location="fridge"
+    ) == {"expires": None, "shelf_life_days": None, "basis": "none"}
+    assert await client.error("suggest_expiry", location="fridge") == "invalid_format"
 
 
 async def test_lookup(
@@ -263,6 +271,7 @@ async def test_lookup(
             "brand": "Haribo",
             "image_url": None,
             "category": "sweets",
+            "location": "pantry",
             "quantity_text": "200 g",
             "barcode": "4001686301265",
         },

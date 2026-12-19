@@ -56,6 +56,8 @@ export interface Suggestion {
   brand?: string | null;
   image_url?: string | null;
   category?: string | null;
+  /** Where a package of this category is usually kept. */
+  location?: Location | null;
   quantity_text?: string | null;
   barcode: string;
 }

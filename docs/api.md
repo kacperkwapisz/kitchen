@@ -24,7 +24,7 @@ wrong type, an unknown location, an amount of 0) come back as Home Assistant's o
 | `kitchen/subscribe` | — | An empty result, then an event `{products, packages}` at once and after every change (and at local midnight) |
 | `kitchen/history` | `limit` (default 50, max 500), `before` (event id, optional) | `{events: HistoryEvent[]}`, newest first, older than `before` |
 | `kitchen/lookup` | `barcode` | `{product: Product \| null, suggestion: Suggestion \| null, source}` — `product` is Kitchen's own; `suggestion` comes from Open Food Facts or UPCitemdb when Kitchen has none; `source` is `kitchen`, `open_food_facts`, `upcitemdb` or `none`; `lookup_failed` only when no database could be asked; `invalid` for something that isn't a barcode |
-| `kitchen/suggest_expiry` | `product_id`, `location` | `{expires: date \| null, shelf_life_days: int \| null, basis: "learned" \| "category" \| "none"}`; `category` uses the product's category (see Categories) |
+| `kitchen/suggest_expiry` | `product_id` **or** `category`, `location` | `{expires: date \| null, shelf_life_days: int \| null, basis: "learned" \| "category" \| "none"}`; `category` uses the product's category (see Categories). Send `category` for a first scan, before the product exists |
 | `kitchen/add` | `product_id` **or** `product` (`{name, barcode?, image_url?, category?, unit?}`, a `Suggestion` works as is), `location`, `quantity` (default 1), `count` (default 1, max 100, how many identical packages), `expires?`, `opened?` | `{product: Product, packages: Package[]}`. A `product` whose barcode Kitchen already knows reuses that product; a new one gets `source` from the lookup that suggested it. A date sent here teaches Kitchen the product's shelf life |
 | `kitchen/update_product` | `product_id`, `name?`, `image_url?`, `category?`, `unit?` | `{product}` |
 | `kitchen/consume` | `package_id`, `amount?` (omitted = all) | `{package: Package \| null, event_id}` |
@@ -35,8 +35,9 @@ wrong type, an unknown location, an amount of 0) come back as Home Assistant's o
 | `kitchen/undo` | `event_id` | `{package: Package \| null}` |
 | `kitchen/read_date` | `image` (base64 JPEG, or a `data:` URL; at most 10 MB), `product_name?` | `{expires: date \| null, confidence: number, source: "ai_task"}`; `expires` is null when no date is legible. Error `not_configured` when no AI Task entity is set up, `read_failed` when the AI call fails |
 
-`Suggestion`: `{name, brand?, image_url?, category?, quantity_text?, barcode}`. `category` is one
+`Suggestion`: `{name, brand?, image_url?, category?, location?, quantity_text?, barcode}`. `category` is one
 of Kitchen's categories, mapped from Open Food Facts' `categories_tags` or UPCitemdb's category.
+`location` is where that category usually goes (sweets to the pantry, frozen food to the freezer).
 Lookups are cached for 15 minutes; Kitchen stores a product only when a package of it is added.
 
 ### Categories
@@ -94,7 +95,8 @@ midnight.
 
 ## Options (options flow)
 
-- `shopping_list`: a `todo` entity (optional). When a product's last package is used up or thrown
+- `shopping_list`: a `todo` entity (optional). Until the options are first saved, Kitchen uses
+  `todo.shopping_list` when it exists. When a product's last package is used up or thrown
   away, Kitchen calls `todo.add_item` with the product's name, unless an open item with that name
   is already on the list.
 - `warning_days`: default 2.

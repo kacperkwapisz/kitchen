@@ -56,6 +56,25 @@ SHELF_LIFE_DAYS: dict[Category, dict[Location, int]] = {
     Category.PANTRY: {_F: 365, _Z: 365, _P: 365},
 }
 
+# Where a newly bought package of each category usually goes.
+USUAL_LOCATION: dict[Category, Location] = {
+    Category.DAIRY: _F,
+    Category.CHEESE: _F,
+    Category.MEAT: _F,
+    Category.FISH: _F,
+    Category.EGGS: _F,
+    Category.VEGETABLES: _F,
+    Category.FRUIT: _P,
+    Category.BREAD: _P,
+    Category.LEFTOVERS: _F,
+    Category.READY_MEALS: _F,
+    Category.DRINKS: _P,
+    Category.FROZEN: _Z,
+    Category.SWEETS: _P,
+    Category.SAUCES: _P,
+    Category.PANTRY: _P,
+}
+
 # Open Food Facts category tags, most specific category first: a fruit yogurt is dairy,
 # a frozen pizza is frozen food, orange juice is a drink rather than fruit.
 _OFF_TAGS: tuple[tuple[Category, frozenset[str]], ...] = (
@@ -204,3 +223,13 @@ def typical_shelf_life(category: str | None, location: Location) -> int | None:
     except ValueError:
         return None
     return days_by_location.get(location)
+
+
+def usual_location(category: str | None) -> Location | None:
+    """Return where a package of a category is usually kept, if Kitchen knows."""
+    if category is None:
+        return None
+    try:
+        return USUAL_LOCATION[Category(category)]
+    except ValueError:
+        return None

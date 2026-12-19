@@ -37,7 +37,12 @@ from .const import (
 from .lookup import ProductInfo, ProductLookup, ProductLookupError, normalize_barcode
 from .model import KEEP, Inventory, Location, Package, Product, ProductSource
 from .photos import async_temporary_photo
-from .shelf_life import category_from_tags, category_from_text, typical_shelf_life
+from .shelf_life import (
+    category_from_tags,
+    category_from_text,
+    typical_shelf_life,
+    usual_location,
+)
 from .store import KitchenStore
 
 _LOGGER = logging.getLogger(__name__)
@@ -129,6 +134,7 @@ def suggestion_from_info(info: ProductInfo) -> dict[str, Any]:
         "brand": info.brand,
         "image_url": info.image_url,
         "category": str(category) if category else None,
+        "location": usual_location(category),
         "quantity_text": info.quantity_text,
         "barcode": info.barcode,
         "source": info.source,
@@ -278,13 +284,20 @@ class KitchenManager:
             if (left := self.days_left(p)) is not None and left < 0
         ]
 
-    def suggest_expiry(self, product: Product, location: Location) -> dict[str, Any]:
-        """Suggest a date from the learned shelf life, else the category's."""
+    def suggest_expiry(
+        self, product: Product | None, location: Location, category: str | None = None
+    ) -> dict[str, Any]:
+        """Suggest a date from the learned shelf life, else the category's.
+
+        Without a product, as for a first scan, only the category counts.
+        """
         basis = "learned"
-        days = product.shelf_life_days.get(location)
+        days = product.shelf_life_days.get(location) if product else None
         if days is None:
             basis = "category"
-            days = typical_shelf_life(product.category, location)
+            days = typical_shelf_life(
+                product.category if product else category, location
+            )
         if days is None:
             return {"expires": None, "shelf_life_days": None, "basis": "none"}
         return {

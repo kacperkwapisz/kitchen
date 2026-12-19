@@ -251,7 +251,11 @@ export class KitchenAddFlow extends LitElement {
         imageUrl: known?.image_url ?? suggestion?.image_url ?? undefined,
         category: known?.category ?? suggestion?.category ?? undefined,
         detail: [suggestion?.brand, suggestion?.quantity_text].filter(Boolean).join(", ") || undefined,
-        location: this.defaultLocation ?? this.usualLocation(known) ?? draft.location,
+        location:
+          this.defaultLocation ??
+          this.usualLocation(known) ??
+          (known ? undefined : suggestion?.location) ??
+          draft.location,
       };
     } catch {
       if (this.draft !== draft) return;
@@ -270,15 +274,28 @@ export class KitchenAddFlow extends LitElement {
 
   private async loadSuggestion() {
     const draft = this.draft;
-    if (!draft?.productId || !this.hass) return;
+    if (!this.hass || !draft) return;
+    const subject = draft.productId
+      ? { productId: draft.productId }
+      : draft.category
+        ? { category: draft.category }
+        : undefined;
+    if (!subject) return;
     try {
-      const suggestion = await suggestExpiry(this.hass, draft.productId, draft.location);
-      if (this.draft?.productId !== draft.productId || this.draft.location !== draft.location) return;
-      const keep = this.draft.choice !== "none" && this.draft.choice !== "suggested";
+      const suggestion = await suggestExpiry(this.hass, subject, draft.location);
+      const now = this.draft;
+      if (
+        !now ||
+        now.productId !== draft.productId ||
+        now.category !== draft.category ||
+        now.location !== draft.location
+      )
+        return;
+      const keep = now.choice !== "none" && now.choice !== "suggested";
       this.draft = {
-        ...this.draft,
+        ...now,
         suggestion,
-        choice: keep ? this.draft.choice : suggestion.expires ? "suggested" : "none",
+        choice: keep ? now.choice : suggestion.expires ? "suggested" : "none",
       };
     } catch {
       // No suggestion; the one-tap choices still work.

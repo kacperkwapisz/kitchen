@@ -152,6 +152,12 @@ export class MockBackend {
       }
 
       case "kitchen/suggest_expiry": {
+        if (!msg.product_id) {
+          // A first scan: a rough category default, like the backend's table.
+          const days = msg.category ? 30 : undefined;
+          if (days === undefined) return { expires: null, shelf_life_days: null, basis: "none" };
+          return { expires: addDaysIso(todayIso(), days), shelf_life_days: days, basis: "category" };
+        }
         const product = this.product(msg.product_id);
         const days = product.shelf_life_days[this.location(msg.location)];
         if (days === undefined) return { expires: null, shelf_life_days: null, basis: "none" };

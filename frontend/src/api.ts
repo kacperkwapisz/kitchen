@@ -41,10 +41,15 @@ export const fetchHistory = (hass: HomeAssistant, limit = 50, before?: string) =
 export const lookupBarcode = (hass: HomeAssistant, barcode: string) =>
   ws<LookupResult>(hass, { type: "kitchen/lookup", barcode });
 
-export const suggestExpiry = (hass: HomeAssistant, productId: string, location: Location) =>
+/** Suggest a date for a known product, or for a category on a first scan. */
+export const suggestExpiry = (
+  hass: HomeAssistant,
+  subject: { productId: string } | { category: string },
+  location: Location,
+) =>
   ws<ExpirySuggestion>(hass, {
     type: "kitchen/suggest_expiry",
-    product_id: productId,
+    ...("productId" in subject ? { product_id: subject.productId } : { category: subject.category }),
     location,
   });
 
