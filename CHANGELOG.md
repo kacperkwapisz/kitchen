@@ -3,6 +3,22 @@
 Kitchen uses [semantic versions](https://semver.org): a major version for breaking or
 substantial releases, a minor version for new features, a patch version for fixes.
 
+## 0.4.0 - 2026-12-19
+
+### Added
+
+- A gluten-free label, shown as an icon after the product's name in lists, cards and sheets.
+  Switch it in the add form or the product's details. Products Open Food Facts lists as
+  gluten-free get it when scanned.
+
+### Fixed
+
+- Typing the name of a product Kitchen knows in Add without barcode fills in its usual date,
+  photo, amount and place.
+- Barcode lookups try each product database up to three times, and try again when the
+  connection to Home Assistant drops. A barcode Kitchen knows no longer needs a lookup, and a
+  failed lookup can be retried from the form.
+
 ## 0.3.0 - 2026-12-19
 
 The first release. Kitchen keeps track of the food in the fridge, freezer and pantry, with an
