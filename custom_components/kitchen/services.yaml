@@ -1,0 +1,102 @@
+add_item:
+  fields:
+    barcode:
+      example: "5901234123457"
+      selector:
+        text:
+    name:
+      example: Skyr
+      selector:
+        text:
+    location:
+      default: fridge
+      selector:
+        select:
+          options:
+            - fridge
+            - freezer
+            - pantry
+          translation_key: location
+    quantity:
+      default: 1
+      selector:
+        number:
+          min: 0.001
+          max: 100000
+          step: any
+          mode: box
+    count:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 100
+          mode: box
+    expires:
+      selector:
+        date:
+
+consume:
+  fields:
+    package_id:
+      selector:
+        text:
+    barcode:
+      example: "5901234123457"
+      selector:
+        text:
+    location:
+      selector:
+        select:
+          options:
+            - fridge
+            - freezer
+            - pantry
+          translation_key: location
+    amount:
+      selector:
+        number:
+          min: 0.001
+          max: 100000
+          step: any
+          mode: box
+
+adjust_stock:
+  fields:
+    package_id:
+      required: true
+      selector:
+        text:
+    quantity:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: any
+          mode: box
+
+scan:
+  fields:
+    barcode:
+      required: true
+      example: "5901234123457"
+      selector:
+        text:
+    mode:
+      required: true
+      default: in
+      selector:
+        select:
+          options:
+            - in
+            - out
+          translation_key: mode
+    location:
+      selector:
+        select:
+          options:
+            - fridge
+            - freezer
+            - pantry
+          translation_key: location

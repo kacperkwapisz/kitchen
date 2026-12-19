@@ -4,8 +4,9 @@ Kitchen keeps track of the food in your fridge, freezer and pantry, and when eac
 It's a Home Assistant integration, so your inventory shows up where the rest of your home already
 is: in to-do lists, the calendar, Assist and your dashboards.
 
-> Kitchen is at an early stage. It installs, but it doesn't track anything yet.
-> See the [PRD](docs/prd.md) and the [design](docs/design.md) for where it's going.
+> Kitchen is at an early stage. The backend tracks products and packages, and shows them as
+> to-do lists, a calendar and sensors; the panel and cards are still being built.
+> See the [PRD](docs/prd.md), the [design](docs/design.md) and the [interfaces](docs/api.md).
 
 ## Install
 

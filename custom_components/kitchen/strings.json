@@ -8,5 +8,203 @@
     "abort": {
       "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "shopping_list": "Shopping list",
+          "warning_days": "Warn before expiry",
+          "notify_time": "Daily report time",
+          "notify_targets": "Send the daily report to",
+          "ai_task_entity": "AI for reading dates",
+          "upcitemdb": "Also look up barcodes in UPCitemdb"
+        },
+        "data_description": {
+          "shopping_list": "A to-do list that gets a product when its last package is used up or thrown away.",
+          "warning_days": "How many days before its date a package counts as expiring soon.",
+          "notify_time": "When the kitchen_expiring event fires and the daily report is sent.",
+          "notify_targets": "Notification entities that get a message listing what expires soon or has expired.",
+          "ai_task_entity": "An AI Task entity that reads the printed date from a photo of a package.",
+          "upcitemdb": "When Open Food Facts doesn't know a barcode, ask UPCitemdb's free trial service (100 lookups a day)."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "expiry": {
+        "name": "Expiry"
+      }
+    },
+    "sensor": {
+      "items": {
+        "name": "Items",
+        "unit_of_measurement": "packages",
+        "state_attributes": {
+          "fridge": { "name": "Fridge" },
+          "freezer": { "name": "Freezer" },
+          "pantry": { "name": "Pantry" }
+        }
+      },
+      "expiring_soon": {
+        "name": "Expiring soon",
+        "unit_of_measurement": "[%key:component::kitchen::entity::sensor::items::unit_of_measurement%]",
+        "state_attributes": {
+          "fridge": { "name": "[%key:component::kitchen::entity::sensor::items::state_attributes::fridge::name%]" },
+          "freezer": { "name": "[%key:component::kitchen::entity::sensor::items::state_attributes::freezer::name%]" },
+          "pantry": { "name": "[%key:component::kitchen::entity::sensor::items::state_attributes::pantry::name%]" },
+          "packages": { "name": "Packages" }
+        }
+      },
+      "expired": {
+        "name": "Expired",
+        "unit_of_measurement": "[%key:component::kitchen::entity::sensor::items::unit_of_measurement%]",
+        "state_attributes": {
+          "fridge": { "name": "[%key:component::kitchen::entity::sensor::items::state_attributes::fridge::name%]" },
+          "freezer": { "name": "[%key:component::kitchen::entity::sensor::items::state_attributes::freezer::name%]" },
+          "pantry": { "name": "[%key:component::kitchen::entity::sensor::items::state_attributes::pantry::name%]" },
+          "packages": { "name": "[%key:component::kitchen::entity::sensor::expiring_soon::state_attributes::packages::name%]" }
+        }
+      }
+    },
+    "todo": {
+      "fridge": {
+        "name": "[%key:component::kitchen::entity::sensor::items::state_attributes::fridge::name%]"
+      },
+      "freezer": {
+        "name": "[%key:component::kitchen::entity::sensor::items::state_attributes::freezer::name%]"
+      },
+      "pantry": {
+        "name": "[%key:component::kitchen::entity::sensor::items::state_attributes::pantry::name%]"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Kitchen is not set up or not loaded."
+    },
+    "package_not_found": {
+      "message": "There is no package with the ID {package_id}."
+    },
+    "not_in_stock": {
+      "message": "No package with the barcode {barcode} is in stock."
+    },
+    "unknown_barcode": {
+      "message": "The barcode {barcode} isn't known. Add the item with a name as well."
+    },
+    "invalid_barcode": {
+      "message": "{barcode} isn't a barcode."
+    },
+    "item_not_found": {
+      "message": "This list has no item {item}."
+    },
+    "only_name_editable": {
+      "message": "Only the name can be changed here. Change the number of packages in the Kitchen panel."
+    },
+    "name_required": {
+      "message": "Give the item a name."
+    }
+  },
+  "selector": {
+    "location": {
+      "options": {
+        "fridge": "[%key:component::kitchen::entity::sensor::items::state_attributes::fridge::name%]",
+        "freezer": "[%key:component::kitchen::entity::sensor::items::state_attributes::freezer::name%]",
+        "pantry": "[%key:component::kitchen::entity::sensor::items::state_attributes::pantry::name%]"
+      }
+    },
+    "mode": {
+      "options": {
+        "in": "Add (stock in)",
+        "out": "Use up (stock out)"
+      }
+    }
+  },
+  "services": {
+    "add_item": {
+      "name": "Add item",
+      "description": "Adds packages to Kitchen by barcode or by name. Without a date, Kitchen suggests one.",
+      "fields": {
+        "barcode": {
+          "name": "Barcode",
+          "description": "The package's barcode. Kitchen looks it up in its own products, then in Open Food Facts."
+        },
+        "name": {
+          "name": "Name",
+          "description": "The product's name. Needed when the barcode is unknown or missing."
+        },
+        "location": {
+          "name": "Location",
+          "description": "Where the packages are kept."
+        },
+        "quantity": {
+          "name": "Quantity",
+          "description": "The amount in each package, in the product's unit."
+        },
+        "count": {
+          "name": "Count",
+          "description": "How many identical packages to add."
+        },
+        "expires": {
+          "name": "Expiry date",
+          "description": "The date printed on the packages."
+        }
+      }
+    },
+    "consume": {
+      "name": "Consume",
+      "description": "Uses some or all of a package. With a barcode, the package that expires first is used.",
+      "fields": {
+        "package_id": {
+          "name": "Package ID",
+          "description": "The package to use."
+        },
+        "barcode": {
+          "name": "[%key:component::kitchen::services::add_item::fields::barcode::name%]",
+          "description": "The barcode of the product to use."
+        },
+        "location": {
+          "name": "[%key:component::kitchen::services::add_item::fields::location::name%]",
+          "description": "Only use a package from this location."
+        },
+        "amount": {
+          "name": "Amount",
+          "description": "How much to use, in the product's unit. Leave empty to use the whole package."
+        }
+      }
+    },
+    "adjust_stock": {
+      "name": "Adjust stock",
+      "description": "Sets how much is left in a package. 0 uses it up.",
+      "fields": {
+        "package_id": {
+          "name": "[%key:component::kitchen::services::consume::fields::package_id::name%]",
+          "description": "The package to change."
+        },
+        "quantity": {
+          "name": "[%key:component::kitchen::services::add_item::fields::quantity::name%]",
+          "description": "How much is left, in the product's unit."
+        }
+      }
+    },
+    "scan": {
+      "name": "Scan",
+      "description": "Handles a scanned barcode: adds one package or uses up the one that expires first. For automations and barcode scanners.",
+      "fields": {
+        "barcode": {
+          "name": "[%key:component::kitchen::services::add_item::fields::barcode::name%]",
+          "description": "The scanned barcode."
+        },
+        "mode": {
+          "name": "Mode",
+          "description": "Whether the scan adds a package or uses one up."
+        },
+        "location": {
+          "name": "[%key:component::kitchen::services::add_item::fields::location::name%]",
+          "description": "Where to add the package (default: fridge), or where to take it from (default: anywhere)."
+        }
+      }
+    }
   }
 }

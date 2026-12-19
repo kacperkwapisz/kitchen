@@ -50,7 +50,7 @@ async def test_scheduled_save_is_flushed_on_unload(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    store: KitchenStore = entry.runtime_data
+    store: KitchenStore = entry.runtime_data.store
     product = store.inventory.add_product(Product(name="Butter"))
     store.inventory.add_package(product.id, Location.FRIDGE, now=NOW)
     store.async_schedule_save()
