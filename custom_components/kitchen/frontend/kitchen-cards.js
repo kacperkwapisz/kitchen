@@ -1,0 +1,1727 @@
+var l0=Object.defineProperty;var v0=Object.getOwnPropertyDescriptor;var u=(V,H,C,L)=>{for(var r=L>1?void 0:L?v0(H,C):H,M=V.length-1,e;M>=0;M--)(e=V[M])&&(r=(L?e(H,C,r):e(r))||r);return L&&r&&l0(H,C,r),r};var M2=globalThis,e2=M2.ShadowRoot&&(M2.ShadyCSS===void 0||M2.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,w2=Symbol(),p5=new WeakMap,$1=class{constructor(H,C,L){if(this._$cssResult$=!0,L!==w2)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=H,this.t=C}get styleSheet(){let H=this.o,C=this.t;if(e2&&H===void 0){let L=C!==void 0&&C.length===1;L&&(H=p5.get(C)),H===void 0&&((this.o=H=new CSSStyleSheet).replaceSync(this.cssText),L&&p5.set(C,H))}return H}toString(){return this.cssText}},t2=V=>new $1(typeof V=="string"?V:V+"",void 0,w2),b=(V,...H)=>{let C=V.length===1?V[0]:H.reduce((L,r,M)=>L+(e=>{if(e._$cssResult$===!0)return e.cssText;if(typeof e=="number")return e;throw Error("Value passed to 'css' function must be a 'css' function result: "+e+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(r)+V[M+1],V[0]);return new $1(C,V,w2)},m5=(V,H)=>{if(e2)V.adoptedStyleSheets=H.map(C=>C instanceof CSSStyleSheet?C:C.styleSheet);else for(let C of H){let L=document.createElement("style"),r=M2.litNonce;r!==void 0&&L.setAttribute("nonce",r),L.textContent=C.cssText,V.appendChild(L)}},b2=e2?V=>V:V=>V instanceof CSSStyleSheet?(H=>{let C="";for(let L of H.cssRules)C+=L.cssText;return t2(C)})(V):V;var{is:x0,defineProperty:s0,getOwnPropertyDescriptor:u0,getOwnPropertyNames:c0,getOwnPropertySymbols:Z0,getPrototypeOf:S0}=Object,i2=globalThis,l5=i2.trustedTypes,h0=l5?l5.emptyScript:"",f0=i2.reactiveElementPolyfillSupport,U1=(V,H)=>V,W1={toAttribute(V,H){switch(H){case Boolean:V=V?h0:null;break;case Object:case Array:V=V==null?V:JSON.stringify(V)}return V},fromAttribute(V,H){let C=V;switch(H){case Boolean:C=V!==null;break;case Number:C=V===null?null:Number(V);break;case Object:case Array:try{C=JSON.parse(V)}catch{C=null}}return C}},o2=(V,H)=>!x0(V,H),v5={attribute:!0,type:String,converter:W1,reflect:!1,useDefault:!1,hasChanged:o2};Symbol.metadata??=Symbol("metadata"),i2.litPropertyMetadata??=new WeakMap;var t1=class extends HTMLElement{static addInitializer(H){this._$Ei(),(this.l??=[]).push(H)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(H,C=v5){if(C.state&&(C.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(H)&&((C=Object.create(C)).wrapped=!0),this.elementProperties.set(H,C),!C.noAccessor){let L=Symbol(),r=this.getPropertyDescriptor(H,L,C);r!==void 0&&s0(this.prototype,H,r)}}static getPropertyDescriptor(H,C,L){let{get:r,set:M}=u0(this.prototype,H)??{get(){return this[C]},set(e){this[C]=e}};return{get:r,set(e){let t=r?.call(this);M?.call(this,e),this.requestUpdate(H,t,L)},configurable:!0,enumerable:!0}}static getPropertyOptions(H){return this.elementProperties.get(H)??v5}static _$Ei(){if(this.hasOwnProperty(U1("elementProperties")))return;let H=S0(this);H.finalize(),H.l!==void 0&&(this.l=[...H.l]),this.elementProperties=new Map(H.elementProperties)}static finalize(){if(this.hasOwnProperty(U1("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(U1("properties"))){let C=this.properties,L=[...c0(C),...Z0(C)];for(let r of L)this.createProperty(r,C[r])}let H=this[Symbol.metadata];if(H!==null){let C=litPropertyMetadata.get(H);if(C!==void 0)for(let[L,r]of C)this.elementProperties.set(L,r)}this._$Eh=new Map;for(let[C,L]of this.elementProperties){let r=this._$Eu(C,L);r!==void 0&&this._$Eh.set(r,C)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(H){let C=[];if(Array.isArray(H)){let L=new Set(H.flat(1/0).reverse());for(let r of L)C.unshift(b2(r))}else H!==void 0&&C.push(b2(H));return C}static _$Eu(H,C){let L=C.attribute;return L===!1?void 0:typeof L=="string"?L:typeof H=="string"?H.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(H=>this.enableUpdating=H),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(H=>H(this))}addController(H){(this._$EO??=new Set).add(H),this.renderRoot!==void 0&&this.isConnected&&H.hostConnected?.()}removeController(H){this._$EO?.delete(H)}_$E_(){let H=new Map,C=this.constructor.elementProperties;for(let L of C.keys())this.hasOwnProperty(L)&&(H.set(L,this[L]),delete this[L]);H.size>0&&(this._$Ep=H)}createRenderRoot(){let H=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return m5(H,this.constructor.elementStyles),H}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(H=>H.hostConnected?.())}enableUpdating(H){}disconnectedCallback(){this._$EO?.forEach(H=>H.hostDisconnected?.())}attributeChangedCallback(H,C,L){this._$AK(H,L)}_$ET(H,C){let L=this.constructor.elementProperties.get(H),r=this.constructor._$Eu(H,L);if(r!==void 0&&L.reflect===!0){let M=(L.converter?.toAttribute!==void 0?L.converter:W1).toAttribute(C,L.type);this._$Em=H,M==null?this.removeAttribute(r):this.setAttribute(r,M),this._$Em=null}}_$AK(H,C){let L=this.constructor,r=L._$Eh.get(H);if(r!==void 0&&this._$Em!==r){let M=L.getPropertyOptions(r),e=typeof M.converter=="function"?{fromAttribute:M.converter}:M.converter?.fromAttribute!==void 0?M.converter:W1;this._$Em=r;let t=e.fromAttribute(C,M.type);this[r]=t??this._$Ej?.get(r)??t,this._$Em=null}}requestUpdate(H,C,L,r=!1,M){if(H!==void 0){let e=this.constructor;if(r===!1&&(M=this[H]),L??=e.getPropertyOptions(H),!((L.hasChanged??o2)(M,C)||L.useDefault&&L.reflect&&M===this._$Ej?.get(H)&&!this.hasAttribute(e._$Eu(H,L))))return;this.C(H,C,L)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(H,C,{useDefault:L,reflect:r,wrapped:M},e){L&&!(this._$Ej??=new Map).has(H)&&(this._$Ej.set(H,e??C??this[H]),M!==!0||e!==void 0)||(this._$AL.has(H)||(this.hasUpdated||L||(C=void 0),this._$AL.set(H,C)),r===!0&&this._$Em!==H&&(this._$Eq??=new Set).add(H))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(C){Promise.reject(C)}let H=this.scheduleUpdate();return H!=null&&await H,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[r,M]of this._$Ep)this[r]=M;this._$Ep=void 0}let L=this.constructor.elementProperties;if(L.size>0)for(let[r,M]of L){let{wrapped:e}=M,t=this[r];e!==!0||this._$AL.has(r)||t===void 0||this.C(r,void 0,M,t)}}let H=!1,C=this._$AL;try{H=this.shouldUpdate(C),H?(this.willUpdate(C),this._$EO?.forEach(L=>L.hostUpdate?.()),this.update(C)):this._$EM()}catch(L){throw H=!1,this._$EM(),L}H&&this._$AE(C)}willUpdate(H){}_$AE(H){this._$EO?.forEach(C=>C.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(H)),this.updated(H)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(H){return!0}update(H){this._$Eq&&=this._$Eq.forEach(C=>this._$ET(C,this[C])),this._$EM()}updated(H){}firstUpdated(H){}};t1.elementStyles=[],t1.shadowRootOptions={mode:"open"},t1[U1("elementProperties")]=new Map,t1[U1("finalized")]=new Map,f0?.({ReactiveElement:t1}),(i2.reactiveElementVersions??=[]).push("2.1.2");var B2=globalThis,x5=V=>V,a2=B2.trustedTypes,s5=a2?a2.createPolicy("lit-html",{createHTML:V=>V}):void 0,T2="$lit$",i1=`lit$${Math.random().toFixed(9).slice(2)}$`,E2="?"+i1,g0=`<${E2}>`,S1=document,z1=()=>S1.createComment(""),Q1=V=>V===null||typeof V!="object"&&typeof V!="function",R2=Array.isArray,f5=V=>R2(V)||typeof V?.[Symbol.iterator]=="function",P2=`[ 	
+\f\r]`,G1=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,u5=/-->/g,c5=/>/g,c1=RegExp(`>|${P2}(?:([^\\s"'>=/]+)(${P2}*=${P2}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`,"g"),Z5=/'/g,S5=/"/g,g5=/^(?:script|style|textarea|title)$/i,F2=V=>(H,...C)=>({_$litType$:V,strings:H,values:C}),m=F2(1),O5=F2(2),k5=F2(3),o1=Symbol.for("lit-noChange"),l=Symbol.for("lit-nothing"),h5=new WeakMap,Z1=S1.createTreeWalker(S1,129);function y5(V,H){if(!R2(V)||!V.hasOwnProperty("raw"))throw Error("invalid template strings array");return s5!==void 0?s5.createHTML(H):H}var w5=(V,H)=>{let C=V.length-1,L=[],r,M=H===2?"<svg>":H===3?"<math>":"",e=G1;for(let t=0;t<C;t++){let i=V[t],o,n,a=-1,A=0;for(;A<i.length&&(e.lastIndex=A,n=e.exec(i),n!==null);)A=e.lastIndex,e===G1?n[1]==="!--"?e=u5:n[1]!==void 0?e=c5:n[2]!==void 0?(g5.test(n[2])&&(r=RegExp("</"+n[2],"g")),e=c1):n[3]!==void 0&&(e=c1):e===c1?n[0]===">"?(e=r??G1,a=-1):n[1]===void 0?a=-2:(a=e.lastIndex-n[2].length,o=n[1],e=n[3]===void 0?c1:n[3]==='"'?S5:Z5):e===S5||e===Z5?e=c1:e===u5||e===c5?e=G1:(e=c1,r=void 0);let d=e===c1&&V[t+1].startsWith("/>")?" ":"";M+=e===G1?i+g0:a>=0?(L.push(o),i.slice(0,a)+T2+i.slice(a)+i1+d):i+i1+(a===-2?t:d)}return[y5(V,M+(V[C]||"<?>")+(H===2?"</svg>":H===3?"</math>":"")),L]},q1=class V{constructor({strings:H,_$litType$:C},L){let r;this.parts=[];let M=0,e=0,t=H.length-1,i=this.parts,[o,n]=w5(H,C);if(this.el=V.createElement(o,L),Z1.currentNode=this.el.content,C===2||C===3){let a=this.el.content.firstChild;a.replaceWith(...a.childNodes)}for(;(r=Z1.nextNode())!==null&&i.length<t;){if(r.nodeType===1){if(r.hasAttributes())for(let a of r.getAttributeNames())if(a.endsWith(T2)){let A=n[e++],d=r.getAttribute(a).split(i1),p=/([.?@])?(.*)/.exec(A);i.push({type:1,index:M,name:p[2],strings:d,ctor:p[1]==="."?n2:p[1]==="?"?d2:p[1]==="@"?p2:f1}),r.removeAttribute(a)}else a.startsWith(i1)&&(i.push({type:6,index:M}),r.removeAttribute(a));if(g5.test(r.tagName)){let a=r.textContent.split(i1),A=a.length-1;if(A>0){r.textContent=a2?a2.emptyScript:"";for(let d=0;d<A;d++)r.append(a[d],z1()),Z1.nextNode(),i.push({type:2,index:++M});r.append(a[A],z1())}}}else if(r.nodeType===8)if(r.data===E2)i.push({type:2,index:M});else{let a=-1;for(;(a=r.data.indexOf(i1,a+1))!==-1;)i.push({type:7,index:M}),a+=i1.length-1}M++}}static createElement(H,C){let L=S1.createElement("template");return L.innerHTML=H,L}};function h1(V,H,C=V,L){if(H===o1)return H;let r=L!==void 0?C._$Co?.[L]:C._$Cl,M=Q1(H)?void 0:H._$litDirective$;return r?.constructor!==M&&(r?._$AO?.(!1),M===void 0?r=void 0:(r=new M(V),r._$AT(V,C,L)),L!==void 0?(C._$Co??=[])[L]=r:C._$Cl=r),r!==void 0&&(H=h1(V,r._$AS(V,H.values),r,L)),H}var A2=class{constructor(H,C){this._$AV=[],this._$AN=void 0,this._$AD=H,this._$AM=C}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(H){let{el:{content:C},parts:L}=this._$AD,r=(H?.creationScope??S1).importNode(C,!0);Z1.currentNode=r;let M=Z1.nextNode(),e=0,t=0,i=L[0];for(;i!==void 0;){if(e===i.index){let o;i.type===2?o=new b1(M,M.nextSibling,this,H):i.type===1?o=new i.ctor(M,i.name,i.strings,this,H):i.type===6&&(o=new m2(M,this,H)),this._$AV.push(o),i=L[++t]}e!==i?.index&&(M=Z1.nextNode(),e++)}return Z1.currentNode=S1,r}p(H){let C=0;for(let L of this._$AV)L!==void 0&&(L.strings!==void 0?(L._$AI(H,L,C),C+=L.strings.length-2):L._$AI(H[C])),C++}},b1=class V{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(H,C,L,r){this.type=2,this._$AH=l,this._$AN=void 0,this._$AA=H,this._$AB=C,this._$AM=L,this.options=r,this._$Cv=r?.isConnected??!0}get parentNode(){let H=this._$AA.parentNode,C=this._$AM;return C!==void 0&&H?.nodeType===11&&(H=C.parentNode),H}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(H,C=this){H=h1(this,H,C),Q1(H)?H===l||H==null||H===""?(this._$AH!==l&&this._$AR(),this._$AH=l):H!==this._$AH&&H!==o1&&this._(H):H._$litType$!==void 0?this.$(H):H.nodeType!==void 0?this.T(H):f5(H)?this.k(H):this._(H)}O(H){return this._$AA.parentNode.insertBefore(H,this._$AB)}T(H){this._$AH!==H&&(this._$AR(),this._$AH=this.O(H))}_(H){this._$AH!==l&&Q1(this._$AH)?this._$AA.nextSibling.data=H:this.T(S1.createTextNode(H)),this._$AH=H}$(H){let{values:C,_$litType$:L}=H,r=typeof L=="number"?this._$AC(H):(L.el===void 0&&(L.el=q1.createElement(y5(L.h,L.h[0]),this.options)),L);if(this._$AH?._$AD===r)this._$AH.p(C);else{let M=new A2(r,this),e=M.u(this.options);M.p(C),this.T(e),this._$AH=M}}_$AC(H){let C=h5.get(H.strings);return C===void 0&&h5.set(H.strings,C=new q1(H)),C}k(H){R2(this._$AH)||(this._$AH=[],this._$AR());let C=this._$AH,L,r=0;for(let M of H)r===C.length?C.push(L=new V(this.O(z1()),this.O(z1()),this,this.options)):L=C[r],L._$AI(M),r++;r<C.length&&(this._$AR(L&&L._$AB.nextSibling,r),C.length=r)}_$AR(H=this._$AA.nextSibling,C){for(this._$AP?.(!1,!0,C);H!==this._$AB;){let L=x5(H).nextSibling;x5(H).remove(),H=L}}setConnected(H){this._$AM===void 0&&(this._$Cv=H,this._$AP?.(H))}},f1=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(H,C,L,r,M){this.type=1,this._$AH=l,this._$AN=void 0,this.element=H,this.name=C,this._$AM=r,this.options=M,L.length>2||L[0]!==""||L[1]!==""?(this._$AH=Array(L.length-1).fill(new String),this.strings=L):this._$AH=l}_$AI(H,C=this,L,r){let M=this.strings,e=!1;if(M===void 0)H=h1(this,H,C,0),e=!Q1(H)||H!==this._$AH&&H!==o1,e&&(this._$AH=H);else{let t=H,i,o;for(H=M[0],i=0;i<M.length-1;i++)o=h1(this,t[L+i],C,i),o===o1&&(o=this._$AH[i]),e||=!Q1(o)||o!==this._$AH[i],o===l?H=l:H!==l&&(H+=(o??"")+M[i+1]),this._$AH[i]=o}e&&!r&&this.j(H)}j(H){H===l?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,H??"")}},n2=class extends f1{constructor(){super(...arguments),this.type=3}j(H){this.element[this.name]=H===l?void 0:H}},d2=class extends f1{constructor(){super(...arguments),this.type=4}j(H){this.element.toggleAttribute(this.name,!!H&&H!==l)}},p2=class extends f1{constructor(H,C,L,r,M){super(H,C,L,r,M),this.type=5}_$AI(H,C=this){if((H=h1(this,H,C,0)??l)===o1)return;let L=this._$AH,r=H===l&&L!==l||H.capture!==L.capture||H.once!==L.once||H.passive!==L.passive,M=H!==l&&(L===l||r);r&&this.element.removeEventListener(this.name,this,L),M&&this.element.addEventListener(this.name,this,H),this._$AH=H}handleEvent(H){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,H):this._$AH.handleEvent(H)}},m2=class{constructor(H,C,L){this.element=H,this.type=6,this._$AN=void 0,this._$AM=C,this.options=L}get _$AU(){return this._$AM._$AU}_$AI(H){h1(this,H)}},b5={M:T2,P:i1,A:E2,C:1,L:w5,R:A2,D:f5,V:h1,I:b1,H:f1,N:d2,U:p2,B:n2,F:m2},O0=B2.litHtmlPolyfillSupport;O0?.(q1,b1),(B2.litHtmlVersions??=[]).push("3.3.3");var P5=(V,H,C)=>{let L=C?.renderBefore??H,r=L._$litPart$;if(r===void 0){let M=C?.renderBefore??null;L._$litPart$=r=new b1(H.insertBefore(z1(),M),M,void 0,C??{})}return r._$AI(V),r};var _2=globalThis,B=class extends t1{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let H=super.createRenderRoot();return this.renderOptions.renderBefore??=H.firstChild,H}update(H){let C=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(H),this._$Do=P5(C,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return o1}};B._$litElement$=!0,B.finalized=!0,_2.litElementHydrateSupport?.({LitElement:B});var k0=_2.litElementPolyfillSupport;k0?.({LitElement:B});(_2.litElementVersions??=[]).push("4.2.2");var y0={attribute:!0,type:String,converter:W1,reflect:!1,hasChanged:o2},w0=(V=y0,H,C)=>{let{kind:L,metadata:r}=C,M=globalThis.litPropertyMetadata.get(r);if(M===void 0&&globalThis.litPropertyMetadata.set(r,M=new Map),L==="setter"&&((V=Object.create(V)).wrapped=!0),M.set(C.name,V),L==="accessor"){let{name:e}=C;return{set(t){let i=H.get.call(this);H.set.call(this,t),this.requestUpdate(e,i,V,!0,t)},init(t){return t!==void 0&&this.C(e,void 0,V,t),t}}}if(L==="setter"){let{name:e}=C;return function(t){let i=this[e];H.call(this,t),this.requestUpdate(e,i,V,!0,t)}}throw Error("Unsupported decorator location: "+L)};function F(V){return(H,C)=>typeof C=="object"?w0(V,H,C):((L,r,M)=>{let e=r.hasOwnProperty(M);return r.constructor.createProperty(M,L),e?Object.getOwnPropertyDescriptor(r,M):void 0})(V,H,C)}function k(V){return F({...V,state:!0,attribute:!1})}var g1=(V,H,C)=>(C.configurable=!0,C.enumerable=!0,Reflect.decorate&&typeof H!="object"&&Object.defineProperty(V,H,C),C);function q(V,H){return(C,L,r)=>{let M=e=>e.renderRoot?.querySelector(V)??null;if(H){let{get:e,set:t}=typeof L=="object"?C:r??(()=>{let i=Symbol();return{get(){return this[i]},set(o){this[i]=o}}})();return g1(C,L,{get(){let i=e.call(this);return i===void 0&&(i=M(this),(i!==null||this.hasUpdated)&&t.call(this,i)),i}})}return g1(C,L,{get(){return M(this)}})}}var T5=Symbol.for(""),b0=V=>{if(V?.r===T5)return V?._$litStatic$};var D2=(V,...H)=>({_$litStatic$:H.reduce((C,L,r)=>C+(M=>{if(M._$litStatic$!==void 0)return M._$litStatic$;throw Error(`Value passed to 'literal' function must be a 'literal' result: ${M}. Use 'unsafeStatic' to pass non-literal values, but
+            take care to ensure page security.`)})(L)+V[r+1],V[0]),r:T5}),B5=new Map,I2=V=>(H,...C)=>{let L=C.length,r,M,e=[],t=[],i,o=0,n=!1;for(;o<L;){for(i=H[o];o<L&&(M=C[o],(r=b0(M))!==void 0);)i+=r+H[++o],n=!0;o!==L&&t.push(M),e.push(i),o++}if(o===L&&e.push(H[L]),n){let a=e.join("$$lit$$");(H=B5.get(a))===void 0&&(e.raw=e,B5.set(a,H=e)),C=t}return V(H,...C)},E5=I2(m),t4=I2(O5),i4=I2(k5);var j1="M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z";var P1="M4,6H6V18H4V6M7,6H8V18H7V6M9,6H12V18H9V6M13,6H14V18H13V6M16,6H18V18H16V6M19,6H20V18H19V6M2,4V8H0V4A2,2 0 0,1 2,2H6V4H2M22,2A2,2 0 0,1 24,4V8H22V4H18V2H22M2,16V20H6V22H2A2,2 0 0,1 0,20V16H2M22,20V16H24V20A2,2 0 0,1 22,22H18V20H22Z";var R5="M10 2V4H10.91C10.65 5.79 9 7.5 8 9V13.77C9.32 14.96 9.32 17.04 8 18.23V20C8 21.11 8.9 22 10 22H14C15.11 22 16 21.11 16 20V18.23C14.68 17.04 14.68 14.96 16 13.77V9C15 7.5 13.35 5.79 13.09 4H14V2M12 6.5C12.24 7 13.54 8.5 13.9 8.91L14 9V13C13.35 13.87 13 14.92 13 16C13 17.08 13.35 18.13 14 19V20H10V19C10.65 18.13 11 17.08 11 16C11 14.92 10.65 13.87 10 13V9L10.1 8.91C10.46 8.5 11.76 7 12 6.5Z";var F5="M12,2C17.5,2 22,5.36 22,9.5C22,11.19 21.26,12.75 20,14V22H4V14C2.74,12.75 2,11.19 2,9.5C2,5.36 6.5,2 12,2M18,13.14C19.24,12.17 20,10.89 20,9.5C20,6.46 16.42,4 12,4C7.58,4 4,6.46 4,9.5C4,10.89 4.76,12.17 6,13.14V20H18V13.14M8,18V14H12V18H8Z";var l2="M1.2,4.47L2.5,3.2L20,20.72L18.73,22L16.73,20H4A2,2 0 0,1 2,18V6C2,5.78 2.04,5.57 2.1,5.37L1.2,4.47M7,4L9,2H15L17,4H20A2,2 0 0,1 22,6V18C22,18.6 21.74,19.13 21.32,19.5L16.33,14.5C16.76,13.77 17,12.91 17,12A5,5 0 0,0 12,7C11.09,7 10.23,7.24 9.5,7.67L5.82,4H7M7,12A5,5 0 0,0 12,17C12.5,17 13.03,16.92 13.5,16.77L11.72,15C10.29,14.85 9.15,13.71 9,12.28L7.23,10.5C7.08,10.97 7,11.5 7,12M12,9A3,3 0 0,1 15,12C15,12.35 14.94,12.69 14.83,13L11,9.17C11.31,9.06 11.65,9 12,9Z";var _5="M20,4H16.83L15,2H9L7.17,4H4A2,2 0 0,0 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6A2,2 0 0,0 20,4M20,18H4V6H8.05L9.88,4H14.12L15.95,6H20V18M12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17A5,5 0 0,0 17,12A5,5 0 0,0 12,7M12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15Z";var D5="M16,10L15.8,11H13.5A0.5,0.5 0 0,0 13,11.5A0.5,0.5 0 0,0 13.5,12H15.6L14.6,17H12.5A0.5,0.5 0 0,0 12,17.5A0.5,0.5 0 0,0 12.5,18H14.4L14,20A2,2 0 0,1 12,22A2,2 0 0,1 10,20L9,15H10.5A0.5,0.5 0 0,0 11,14.5A0.5,0.5 0 0,0 10.5,14H8.8L8,10C8,8.8 8.93,7.77 10.29,7.29L8.9,5.28C8.59,4.82 8.7,4.2 9.16,3.89C9.61,3.57 10.23,3.69 10.55,4.14L11,4.8V3A1,1 0 0,1 12,2A1,1 0 0,1 13,3V5.28L14.5,3.54C14.83,3.12 15.47,3.07 15.89,3.43C16.31,3.78 16.36,4.41 16,4.84L13.87,7.35C15.14,7.85 16,8.85 16,10Z";var I5="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z";var v2="M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 20C7.59 20 4 16.41 4 12S7.59 4 12 4 20 7.59 20 12 16.41 20 12 20M16.59 7.58L10 14.17L7.41 11.59L6 13L10 17L18 9L16.59 7.58Z";var N5="M11 17.5C11 16.67 11.67 16 12.5 16C12.79 16 13.06 16.09 13.29 16.23L20.75 11.93C20.35 11.22 19.9 10.55 19.41 9.9C19.29 9.96 19.15 10 19 10C18.45 10 18 9.55 18 9C18 8.8 18.08 8.62 18.18 8.46C16.45 6.64 14.34 5.2 12 4.25C11.85 5.24 11 6 10 6C8.9 6 8 5.11 8 4C8 3.72 8.06 3.45 8.16 3.21C7.3 3.08 6.41 3 5.5 3C5.33 3 5.17 3 5 3.03V9.05C6.14 9.28 7 10.29 7 11.5S6.14 13.72 5 13.95V21L11 17.54C11 17.53 11 17.5 11 17.5M14 9C15.11 9 16 9.9 16 11S15.11 13 14 13 12 12.11 12 11 12.9 9 14 9M9 16C8.45 16 8 15.55 8 15S8.45 14 9 14 10 14.45 10 15 9.55 16 9 16M9 10C8.45 10 8 9.55 8 9S8.45 8 9 8 10 8.45 10 9 9.55 10 9 10Z";var $5="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z";var U5="M20.87 10.5C20.6 10 20 10 20 10H18V9C18 8 17 8 17 8H15V7C15 6 14 6 14 6H13V4C13 3 12 3 12 3C7.03 3 3 7.03 3 12C3 16.97 7.03 21 12 21C16.97 21 21 16.97 21 12C21 11.5 20.96 11 20.87 10.5M11.32 18.96C12 18.82 12.5 18.22 12.5 17.5C12.5 16.67 11.83 16 11 16S9.5 16.67 9.5 17.5C9.5 18 9.76 18.47 10.16 18.74C7.54 18.04 5.5 15.81 5.09 13.12C5 12.61 5 12.11 5 11.62C5.07 12.39 5.71 13 6.5 13C7.33 13 8 12.33 8 11.5S7.33 10 6.5 10C5.82 10 5.25 10.46 5.07 11.08C5.47 8 7.91 5.5 11 5.07V6.5C11 7.33 11.67 8 12.5 8H13V8.5C13 9.33 13.67 10 14.5 10H16V10.5C16 11.33 16.67 12 17.5 12H19C19 16.08 15.5 19.36 11.32 18.96M9.5 9C8.67 9 8 8.33 8 7.5S8.67 6 9.5 6 11 6.67 11 7.5 10.33 9 9.5 9M13 12.5C13 13.33 12.33 14 11.5 14S10 13.33 10 12.5 10.67 11 11.5 11 13 11.67 13 12.5M18 14.5C18 15.33 17.33 16 16.5 16S15 15.33 15 14.5 15.67 13 16.5 13 18 13.67 18 14.5Z";var W5="M18.32,8H5.67L5.23,4H18.77M12,19A3,3 0 0,1 9,16C9,14 12,10.6 12,10.6C12,10.6 15,14 15,16A3,3 0 0,1 12,19M3,2L5,20.23C5.13,21.23 5.97,22 7,22H17C18,22 18.87,21.23 19,20.23L21,2H3Z";var G5="M7 2C5.9 2 5 2.9 5 4V19C5 20.11 5.9 21 7 21V22H9V21H15V22H17V21C18.11 21 19 20.11 19 19V4C19 2.9 18.11 2 17 2H7M7 4H17V7H7V4M7 9H17V12H7V9M7 14H11V19H7V14M13 14H17V19H13V14M8 15V18H10V15H8M14 15V18H16V15H14Z";var z5="M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19M8,9H16V19H8V9M15.5,4L14.5,3H9.5L8.5,4H5V6H19V4H15.5Z";var Q5="M12 4C14.32 4 17.5 10.7 17.5 14.5C17.5 17.53 15.03 20 12 20S6.5 17.53 6.5 14.5C6.5 10.7 9.68 4 12 4M12 2C7.86 2 4.5 10.36 4.5 14.5C4.5 18.64 7.86 22 12 22S19.5 18.64 19.5 14.5C19.5 10.36 16.14 2 12 2Z";var q5="M12,20L12.76,17C9.5,16.79 6.59,15.4 5.75,13.58C5.66,14.06 5.53,14.5 5.33,14.83C4.67,16 3.33,16 2,16C3.1,16 3.5,14.43 3.5,12.5C3.5,10.57 3.1,9 2,9C3.33,9 4.67,9 5.33,10.17C5.53,10.5 5.66,10.94 5.75,11.42C6.4,10 8.32,8.85 10.66,8.32L9,5C11,5 13,5 14.33,5.67C15.46,6.23 16.11,7.27 16.69,8.38C19.61,9.08 22,10.66 22,12.5C22,14.38 19.5,16 16.5,16.66C15.67,17.76 14.86,18.78 14.17,19.33C13.33,20 12.67,20 12,20M17,11A1,1 0 0,0 16,12A1,1 0 0,0 17,13A1,1 0 0,0 18,12A1,1 0 0,0 17,11Z";var j5="M9,10L6,5H18L15,10H9M18,4H6V2H18V4M9,22V11H15V22H9M12,13A1,1 0 0,0 11,14A1,1 0 0,0 12,15A1,1 0 0,0 13,14A1,1 0 0,0 12,13Z",K5="M2,5.27L3.28,4L20,20.72L18.73,22L15,18.27V22H9V12.27L2,5.27M18,5L15,10H11.82L6.82,5H18M18,4H6V2H18V4M15,11V13.18L12.82,11H15Z";var X5="M15.71 4C16.54 4 17.33 4.22 18 4.66C19.14 5.4 19.84 6.53 20 7.84C20.11 9.13 19.66 10.4 18.75 11.31C18.05 12 17.16 12.44 16.18 12.54C14.27 12.74 12.59 13.5 11.34 14.77C11.13 14.97 10.9 15 10.77 15C10.65 15 10.42 14.97 10.21 14.77L9.22 13.78C9.04 13.6 9 13.39 9 13.25C9 13 9.11 12.78 9.32 12.57C10.53 11.35 11.27 9.73 11.45 7.87C11.58 6.54 12.29 5.4 13.45 4.65C14.11 4.22 14.89 4 15.71 4M15.71 2C14.54 2 13.37 2.32 12.36 2.97C10.6 4.1 9.63 5.86 9.46 7.68C9.33 9 8.83 10.23 7.91 11.15L7.88 11.18C6.72 12.34 6.72 14.11 7.81 15.19L8.8 16.18C9.35 16.73 10.06 17 10.77 17S12.2 16.73 12.75 16.18C13.72 15.21 15 14.68 16.39 14.53C17.76 14.38 19.1 13.78 20.16 12.73C22.93 9.96 22.57 5.26 19.09 3C18.08 2.33 16.9 2 15.71 2M6.26 19.86C6.53 20.42 6.44 21.1 5.97 21.56C5.39 22.15 4.44 22.15 3.85 21.56C3.58 21.29 3.44 20.94 3.42 20.58C3.06 20.56 2.71 20.42 2.44 20.15C1.85 19.56 1.85 18.61 2.44 18.03C2.9 17.57 3.59 17.47 4.14 17.74L6.62 15.31C6.76 15.5 6.92 15.72 7.1 15.9L8.09 16.89C8.3 17.09 8.5 17.26 8.76 17.41L6.26 19.86Z";var Y5="M22,18A4,4 0 0,1 18,22H15A4,4 0 0,1 11,18V16H17.79L20.55,11.23L22.11,12.13L19.87,16H22V18M9,22H2C2,19 2,16 2.33,12.83C2.6,10.3 3.08,7.66 3.6,5H3V3H4L7,3H8V5H7.4C7.92,7.66 8.4,10.3 8.67,12.83C9,16 9,19 9,22Z";var J5="M9,21V22H7V21A2,2 0 0,1 5,19V4A2,2 0 0,1 7,2H17A2,2 0 0,1 19,4V19A2,2 0 0,1 17,21V22H15V21H9M7,4V9H17V4H7M7,19H17V11H7V19M8,12H10V15H8V12M8,6H10V8H8V6Z";var C3="M16 13H15.5C14.8 11.7 14.3 10 13.8 8.3L14.7 9.2C17.4 11.3 19.8 10.9 19.8 10.9S20.5 7.1 17.8 5.1C15.5 3.3 13.4 3.3 12.8 3.4C12.7 2.8 12.7 2.3 12.6 1.9L11.2 2C11.2 5.2 8.5 11.1 7.6 13C5.6 13.2 4 14.9 4 17C4 19.2 5.8 21 8 21C9.1 21 10 20.6 10.7 19.9C10.3 19 10 18 10 17S10.3 15 10.7 14.1C10.3 13.7 9.7 13.4 9.2 13.2C9.9 11.7 11.1 9 11.9 6.4C12.3 8.7 13.1 11.4 14.1 13.5C12.9 14.2 12 15.5 12 17C12 19.2 13.8 21 16 21S20 19.2 20 17 18.2 13 16 13M8 15.5C7.2 15.5 6.5 16.2 6.5 17H5.5C5.5 15.6 6.6 14.5 8 14.5V15.5M16 15.5C15.2 15.5 14.5 16.2 14.5 17H13.5C13.5 15.6 14.6 14.5 16 14.5V15.5Z";var H3="M17.5 6.05C17.25 3.22 14.89 1 12 1S6.75 3.22 6.5 6.05C5.09 6.28 4 7.5 4 9C4 10.66 5.34 12 7 12L12 22L17 12C18.66 12 20 10.66 20 9C20 7.5 18.91 6.28 17.5 6.05M12 17.53L8.89 11.31C8.95 11.26 9 11.21 9.08 11.16C9.93 11.69 10.93 12 12 12S14.07 11.69 14.92 11.16C15 11.21 15.05 11.26 15.11 11.31L12 17.53Z";var V3="M4,5A2,2 0 0,0 2,7V17A2,2 0 0,0 4,19H20A2,2 0 0,0 22,17V7A2,2 0 0,0 20,5H4M4,7H20V17H4V7M5,8V10H7V8H5M8,8V10H10V8H8M11,8V10H13V8H11M14,8V10H16V8H14M17,8V10H19V8H17M5,11V13H7V11H5M8,11V13H10V11H8M11,11V13H13V11H11M14,11V13H16V11H14M17,11V13H19V11H17M8,14V16H16V14H8Z";var L3="M12,17C10.89,17 10,16.1 10,15C10,13.89 10.89,13 12,13A2,2 0 0,1 14,15A2,2 0 0,1 12,17M18,20V10H6V20H18M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V10C4,8.89 4.89,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z";var m1="M19,13H5V11H19V13Z";var r3="M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M7,13H17V11H7";var N2="M2,10.96C1.5,10.68 1.35,10.07 1.63,9.59L3.13,7C3.24,6.8 3.41,6.66 3.6,6.58L11.43,2.18C11.59,2.06 11.79,2 12,2C12.21,2 12.41,2.06 12.57,2.18L20.47,6.62C20.66,6.72 20.82,6.88 20.91,7.08L22.36,9.6C22.64,10.08 22.47,10.69 22,10.96L21,11.54V16.5C21,16.88 20.79,17.21 20.47,17.38L12.57,21.82C12.41,21.94 12.21,22 12,22C11.79,22 11.59,21.94 11.43,21.82L3.53,17.38C3.21,17.21 3,16.88 3,16.5V10.96C2.7,11.13 2.32,11.14 2,10.96M12,4.15V4.15L12,10.85V10.85L17.96,7.5L12,4.15M5,15.91L11,19.29V12.58L5,9.21V15.91M19,15.91V12.69L14,15.59C13.67,15.77 13.3,15.76 13,15.6V19.29L19,15.91M13.85,13.36L20.13,9.73L19.55,8.72L13.27,12.35L13.85,13.36Z";var M3="M4 16.5V8H3V7H4V6H3V5H4V4H3V3H9C9.5 3.03 9.95 3.24 10.34 3.63S10.95 4.5 11 5H21V6H11C10.95 6.53 10.73 7 10.34 7.43S9.5 8.05 9 8H7V15.05C7.05 15.05 7.13 15.04 7.24 15S7.44 15 7.5 15C8.06 15 8.7 15.14 9.42 15.42C9.83 14.5 10.53 13.68 11.53 13S13.53 12 14.53 12C16.06 12 17.36 12.53 18.42 13.59S20 15.95 20 17.5C20 17.55 20 17.64 20 17.77S19.97 17.97 19.97 18H3.14C3.27 17.5 3.55 17 4 16.5M6 15.23V8H5V15.7C5.5 15.45 5.81 15.3 6 15.23M9 7V6H7V7H9M9 4H7V5H9V4M5 4V5H6V4H5M5 6V7H6V6H5M2 19H22L20 21H4L2 19Z";var e3="M12 23C11.53 23 11.07 22.95 10.61 22.85C7.1 22.1 4.87 18.64 5.62 15.13C5.87 13.95 6.45 12.87 7.28 12C7.62 11.64 7.62 11.08 7.28 10.72C5.2 8.14 5.6 4.36 8.18 2.28S14.54.607 16.62 3.19C18.39 5.38 18.39 8.5 16.62 10.72C16.33 11.13 16.37 11.7 16.72 12.06C19.17 14.68 19.04 18.8 16.41 21.25C15.22 22.37 13.64 23 12 23M12 3C11.09 3 10.2 3.31 9.5 3.89C8.55 4.65 8 5.79 8 7C8 7.91 8.31 8.79 8.88 9.5C9.84 10.64 9.77 12.33 8.73 13.41C7.03 15.22 7.13 18.07 8.94 19.77S13.6 21.38 15.3 19.56C16.92 17.83 16.92 15.14 15.3 13.41C14.23 12.32 14.15 10.6 15.12 9.41C16.5 7.69 16.22 5.17 14.5 3.79C14 3.41 13.47 3.14 12.88 3C12.59 3 12.29 3 12 3M12 6C12 6.55 12.45 7 13 7S14 6.55 14 6 13.55 5 13 5 12 5.45 12 6M14 19C14.55 19 15 18.55 15 18S14.55 17 14 17 13 17.45 13 18 13.45 19 14 19M13 16C13.55 16 14 15.55 14 15S13.55 14 13 14 12 14.45 12 15 12.45 16 13 16M11 18C11.55 18 12 17.55 12 17S11.55 16 11 16 10 16.45 10 17 10.45 18 11 18Z";var t3="M14.06,9L15,9.94L5.92,19H5V18.08L14.06,9M17.66,3C17.41,3 17.15,3.1 16.96,3.29L15.13,5.12L18.88,8.87L20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18.17,3.09 17.92,3 17.66,3M14.06,6.19L3,17.25V21H6.75L17.81,9.94L14.06,6.19Z";var B1="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z";var i3="M19 5.3C20.2 5.8 21 7.1 21 8.5C21 15.4 15.4 21 8.5 21C7.1 21 5.9 20.2 5.3 19L3 20.5V14.5L5.3 16C5.9 14.8 7.1 14 8.5 14C11.5 14 14 11.5 14 8.5C14 7.1 14.8 5.9 16 5.3L14.5 3H20.5L19 5.3Z";var o3="M20.79,13.95L18.46,14.57L16.46,13.44V10.56L18.46,9.43L20.79,10.05L21.31,8.12L19.54,7.65L20,5.88L18.07,5.36L17.45,7.69L15.45,8.82L13,7.38V5.12L14.71,3.41L13.29,2L12,3.29L10.71,2L9.29,3.41L11,5.12V7.38L8.5,8.82L6.5,7.69L5.92,5.36L4,5.88L4.47,7.65L2.7,8.12L3.22,10.05L5.55,9.43L7.55,10.56V13.45L5.55,14.58L3.22,13.96L2.7,15.89L4.47,16.36L4,18.12L5.93,18.64L6.55,16.31L8.55,15.18L11,16.62V18.88L9.29,20.59L10.71,22L12,20.71L13.29,22L14.7,20.59L13,18.88V16.62L15.5,15.17L17.5,16.3L18.12,18.63L20,18.12L19.53,16.35L21.3,15.88L20.79,13.95M9.5,10.56L12,9.11L14.5,10.56V13.44L12,14.89L9.5,13.44V10.56Z";var D=V=>typeof V=="object"&&V&&"code"in V?String(V.code):void 0,W=(V,H)=>V.connection.sendMessagePromise(H),A3=(V,H)=>V.connection.subscribeMessage(H,{type:"kitchen/subscribe"}),P0=(V,H=50,C)=>W(V,{type:"kitchen/history",limit:H,...C?{before:C}:{}}),n3=(V,H)=>W(V,{type:"kitchen/lookup",barcode:H}),d3=(V,H,C)=>W(V,{type:"kitchen/suggest_expiry",product_id:H,location:C}),p3=(V,H)=>{let C={type:"kitchen/add"};for(let[L,r]of Object.entries(H))r!=null&&(C[L]=r);return W(V,C)},m3=(V,H,C)=>W(V,{type:"kitchen/update_product",product_id:H,...C}),O1=(V,H,C)=>W(V,{type:"kitchen/consume",package_id:H,...C!==void 0?{amount:C}:{}}),l3=(V,H)=>W(V,{type:"kitchen/discard",package_id:H}),v3=(V,H,C)=>W(V,{type:"kitchen/move",package_id:H,location:C}),x3=(V,H,C)=>W(V,{type:"kitchen/open",package_id:H,...C?{on:C}:{}}),K1=(V,H,C)=>W(V,{type:"kitchen/edit",package_id:H,...C}),T1=(V,H)=>W(V,{type:"kitchen/undo",event_id:H}),$2=(V,H,C)=>W(V,{type:"kitchen/read_date",image:H,...C?{product_name:C}:{}}),s3=async(V,H)=>{let C=new Set(H.map(r=>r.id)),{events:L}=await P0(V,Math.max(10,H.length*2));return L.filter(r=>r.type==="added"&&C.has(r.package_id)).map(r=>r.id)},a3,u3=V=>(a3??=$2(V,"").then(()=>!0,H=>D(H)!=="not_configured"&&D(H)!=="unknown_command"),a3);var c3={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},Z3=V=>(...H)=>({_$litDirective$:V,values:H}),x2=class{constructor(H){}get _$AU(){return this._$AM._$AU}_$AT(H,C,L){this._$Ct=H,this._$AM=C,this._$Ci=L}_$AS(H,C){return this.update(H,C)}update(H,C){return this.render(...C)}};var{I:B0}=b5,S3=V=>V;var h3=()=>document.createComment(""),E1=(V,H,C)=>{let L=V._$AA.parentNode,r=H===void 0?V._$AB:H._$AA;if(C===void 0){let M=L.insertBefore(h3(),r),e=L.insertBefore(h3(),r);C=new B0(M,e,V,V.options)}else{let M=C._$AB.nextSibling,e=C._$AM,t=e!==V;if(t){let i;C._$AQ?.(V),C._$AM=V,C._$AP!==void 0&&(i=V._$AU)!==e._$AU&&C._$AP(i)}if(M!==r||t){let i=C._$AA;for(;i!==M;){let o=S3(i).nextSibling;S3(L).insertBefore(i,r),i=o}}}return C},l1=(V,H,C=V)=>(V._$AI(H,C),V),T0={},f3=(V,H=T0)=>V._$AH=H,g3=V=>V._$AH,s2=V=>{V._$AR(),V._$AA.remove()};var O3=(V,H,C)=>{let L=new Map;for(let r=H;r<=C;r++)L.set(V[r],r);return L},k3=Z3(class extends x2{constructor(V){if(super(V),V.type!==c3.CHILD)throw Error("repeat() can only be used in text expressions")}dt(V,H,C){let L;C===void 0?C=H:H!==void 0&&(L=H);let r=[],M=[],e=0;for(let t of V)r[e]=L?L(t,e):e,M[e]=C(t,e),e++;return{values:M,keys:r}}render(V,H,C){return this.dt(V,H,C).values}update(V,[H,C,L]){let r=g3(V),{values:M,keys:e}=this.dt(H,C,L);if(!Array.isArray(r))return this.ut=e,M;let t=this.ut??=[],i=[],o,n,a=0,A=r.length-1,d=0,p=M.length-1;for(;a<=A&&d<=p;)if(r[a]===null)a++;else if(r[A]===null)A--;else if(t[a]===e[d])i[d]=l1(r[a],M[d]),a++,d++;else if(t[A]===e[p])i[p]=l1(r[A],M[p]),A--,p--;else if(t[a]===e[p])i[p]=l1(r[a],M[p]),E1(V,i[p+1],r[a]),a++,p--;else if(t[A]===e[d])i[d]=l1(r[A],M[d]),E1(V,r[a],r[A]),A--,d++;else if(o===void 0&&(o=O3(e,d,p),n=O3(t,a,A)),o.has(t[a]))if(o.has(t[A])){let v=n.get(e[d]),x=v!==void 0?r[v]:null;if(x===null){let h=E1(V,r[a]);l1(h,M[d]),i[d]=h}else i[d]=l1(x,M[d]),E1(V,r[a],x),r[v]=null;d++}else s2(r[A]),A--;else s2(r[a]),a++;for(;d<=p;){let v=E1(V,i[p+1]);l1(v,M[d]),i[d++]=v}for(;a<=A;){let v=r[a++];v!==null&&s2(v)}return this.ut=e,f3(V,i),o1}});var I=(V,H)=>{customElements.get(V)||customElements.define(V,H)},R1=V=>customElements.get(V)!==void 0,y3=(V,H)=>{for(let C of H)R1(C)||customElements.whenDefined(C).then(()=>V.requestUpdate())},k1=(V,H,C)=>V.dispatchEvent(new CustomEvent(H,{detail:C,bubbles:!0,composed:!0})),w3=(V,H=!1)=>{H?history.replaceState(history.state,"",V):history.pushState(null,"",V),k1(window,"location-changed",{replace:H})},j=V=>{k1(window,"haptic",V)},b3=V=>m`<svg class="kc-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d=${V}></path>
+  </svg>`,f=V=>R1("ha-svg-icon")?m`<ha-svg-icon .path=${V}></ha-svg-icon>`:b3(V),N=(V,H,C,L="",r=!1)=>R1("ha-icon-button")?m`<ha-icon-button
+        class=${L}
+        ?disabled=${r}
+        .path=${V}
+        .label=${H}
+        @click=${C}
+      ></ha-icon-button>`:m`<button
+        type="button"
+        class="kc-icon-button ${L}"
+        aria-label=${H}
+        title=${H}
+        ?disabled=${r}
+        @click=${C}
+      >
+        ${b3(V)}
+      </button>`,P3=(V="Loading")=>R1("ha-spinner")?m`<ha-spinner size="small" aria-label=${V}></ha-spinner>`:m`<span class="kc-spinner" role="progressbar" aria-label=${V}></span>`;var U2=V=>{let H=V?.auth?.external;return H?.config?.hasBarCodeScanner?H:void 0};var G=b`
+  :host {
+    --kc-space-1: var(--ha-space-1, 4px);
+    --kc-space-2: var(--ha-space-2, 8px);
+    --kc-space-3: var(--ha-space-3, 12px);
+    --kc-space-4: var(--ha-space-4, 16px);
+    --kc-space-5: var(--ha-space-5, 20px);
+    --kc-space-6: var(--ha-space-6, 24px);
+    --kc-space-8: var(--ha-space-8, 32px);
+
+    --kc-radius-s: var(--ha-border-radius-sm, 4px);
+    --kc-radius-m: var(--ha-border-radius-md, 8px);
+    --kc-radius-l: var(--ha-border-radius-lg, 12px);
+    --kc-radius-xl: var(--ha-border-radius-xl, 16px);
+    --kc-radius-sheet: var(--ha-border-radius-2xl, 20px);
+    --kc-radius-pill: var(--ha-border-radius-pill, 9999px);
+
+    --kc-font-s: var(--ha-font-size-s, 12px);
+    --kc-font-m: var(--ha-font-size-m, 14px);
+    --kc-font-l: var(--ha-font-size-l, 16px);
+    --kc-font-xl: var(--ha-font-size-xl, 20px);
+    --kc-font-2xl: var(--ha-font-size-2xl, 24px);
+    --kc-weight-normal: var(--ha-font-weight-normal, 400);
+    --kc-weight-medium: var(--ha-font-weight-medium, 500);
+
+    --kc-text: var(--primary-text-color, #141414);
+    --kc-text-2: var(--secondary-text-color, #5e5e5e);
+    --kc-text-disabled: var(--disabled-text-color, #bdbdbd);
+    --kc-surface: var(--card-background-color, #fff);
+    --kc-background: var(--primary-background-color, #fafafa);
+    --kc-divider: var(--divider-color, rgba(0, 0, 0, 0.12));
+    --kc-outline: var(--outline-color, var(--kc-divider));
+    --kc-primary: var(--primary-color, #009ac7);
+    --kc-on-primary: var(--text-primary-color, #fff);
+    --kc-fill: color-mix(in srgb, var(--kc-text) 6%, transparent);
+    --kc-fill-hover: color-mix(in srgb, var(--kc-text) 9%, transparent);
+    --kc-fill-press: color-mix(in srgb, var(--kc-text) 13%, transparent);
+    --kc-primary-fill: color-mix(in srgb, var(--kc-primary) 14%, transparent);
+
+    /* Status text is mixed towards the text colour, so it stays readable on
+       light and dark surfaces alike. */
+    --kc-expired: color-mix(in oklab, var(--error-color, #db4437) 82%, var(--kc-text));
+    --kc-soon: color-mix(in oklab, var(--warning-color, #ffa600) 55%, var(--kc-text));
+    --kc-expired-fill: color-mix(in srgb, var(--error-color, #db4437) 12%, transparent);
+    --kc-soon-fill: color-mix(in srgb, var(--warning-color, #ffa600) 16%, transparent);
+
+    --kc-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --kc-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --kc-duration-press: 150ms;
+    --kc-duration-fast: var(--ha-animation-duration-fast, 150ms);
+
+    --kc-safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+    --kc-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+
+    font-family: var(--ha-font-family-body, Roboto, Noto, sans-serif);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+`,z=b`
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .kc-icon,
+  ha-svg-icon {
+    width: var(--mdc-icon-size, 24px);
+    height: var(--mdc-icon-size, 24px);
+    flex: none;
+  }
+  .kc-icon {
+    fill: currentColor;
+    display: block;
+  }
+
+  /* Stand-in for ha-icon-button. */
+  .kc-icon-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    flex: none;
+    touch-action: manipulation;
+    transition: background-color var(--kc-duration-fast) ease;
+  }
+  .kc-icon-button:active {
+    background-color: var(--kc-fill-press);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .kc-icon-button:hover {
+      background-color: var(--kc-fill-hover);
+    }
+  }
+  .kc-icon-button:disabled {
+    color: var(--disabled-text-color, #bdbdbd);
+    cursor: default;
+    background: none;
+  }
+  .kc-icon-button:focus-visible {
+    outline: 2px solid var(--kc-text);
+    outline-offset: -4px;
+  }
+  ha-icon-button {
+    flex: none;
+  }
+
+  /* Stand-in for ha-spinner. */
+  .kc-spinner {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 3px solid var(--kc-primary-fill);
+    border-top-color: var(--kc-primary);
+    animation: kc-spin 700ms linear infinite;
+  }
+  @keyframes kc-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Buttons, styled like Home Assistant's. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--kc-space-2);
+    min-height: 40px;
+    padding: 0 var(--kc-space-4);
+    border: 1px solid transparent;
+    border-radius: var(--kc-radius-pill);
+    background: transparent;
+    color: var(--kc-primary);
+    font: inherit;
+    font-size: var(--kc-font-m);
+    font-weight: var(--kc-weight-medium);
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    transition:
+      transform var(--kc-duration-press) var(--kc-ease-out),
+      background-color var(--kc-duration-fast) ease,
+      opacity var(--kc-duration-fast) ease;
+    --mdc-icon-size: 20px;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--kc-text);
+    outline-offset: 2px;
+  }
+  .btn:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+  .btn.filled {
+    background: var(--kc-primary);
+    color: var(--kc-on-primary);
+  }
+  .btn.tonal {
+    background: var(--kc-primary-fill);
+    color: var(--kc-text);
+  }
+  .btn.neutral {
+    background: var(--kc-fill);
+    color: var(--kc-text);
+  }
+  .btn.outlined {
+    border-color: var(--kc-outline);
+    color: var(--kc-text);
+  }
+  .btn.danger {
+    color: var(--kc-expired);
+  }
+  .btn.big {
+    min-height: 52px;
+    font-size: var(--kc-font-l);
+    padding: 0 var(--kc-space-6);
+    --mdc-icon-size: 24px;
+  }
+  @media (pointer: coarse) {
+    .btn {
+      min-height: 44px;
+    }
+    .btn.big {
+      min-height: 52px;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--kc-primary) 8%, transparent);
+    }
+    .btn.filled:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--kc-primary) 88%, var(--kc-text));
+    }
+    .btn.tonal:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--kc-primary) 20%, transparent);
+    }
+    .btn.neutral:hover:not(:disabled),
+    .btn.outlined:hover:not(:disabled) {
+      background-color: var(--kc-fill-hover);
+    }
+  }
+
+  /* Chips: one-tap choices. */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kc-space-2);
+  }
+  .chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kc-space-1);
+    min-height: 36px;
+    padding: 0 var(--kc-space-3);
+    border: 1px solid var(--kc-outline);
+    border-radius: var(--kc-radius-m);
+    background: transparent;
+    color: var(--kc-text);
+    font: inherit;
+    font-size: var(--kc-font-m);
+    font-weight: var(--kc-weight-medium);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    transition:
+      transform var(--kc-duration-press) var(--kc-ease-out),
+      background-color var(--kc-duration-fast) ease,
+      border-color var(--kc-duration-fast) ease;
+    --mdc-icon-size: 18px;
+  }
+  /* 44px touch target without a bigger chip. */
+  .chip::before {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+  .chip:active {
+    transform: scale(0.97);
+  }
+  .chip:focus-visible {
+    outline: 2px solid var(--kc-text);
+    outline-offset: 2px;
+  }
+  .chip[aria-checked="true"],
+  .chip[aria-pressed="true"] {
+    background: var(--kc-primary-fill);
+    border-color: transparent;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .chip:hover {
+      background-color: var(--kc-fill-hover);
+    }
+    .chip[aria-checked="true"]:hover,
+    .chip[aria-pressed="true"]:hover {
+      background: color-mix(in srgb, var(--kc-primary) 20%, transparent);
+    }
+  }
+
+  /* Text fields. 16px text, so iOS doesn't zoom in on focus. */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kc-space-1);
+  }
+  .field > label,
+  .label {
+    font-size: var(--kc-font-s);
+    font-weight: var(--kc-weight-medium);
+    color: var(--kc-text-2);
+  }
+  .input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--kc-space-3);
+    border: 1px solid var(--kc-outline);
+    border-radius: var(--kc-radius-m);
+    background: var(--kc-surface);
+    color: var(--kc-text);
+    font: inherit;
+    font-size: 16px;
+    transition: border-color var(--kc-duration-fast) ease;
+  }
+  .input::placeholder {
+    color: var(--kc-text-2);
+    opacity: 0.8;
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--kc-primary);
+    box-shadow: 0 0 0 1px var(--kc-primary);
+  }
+
+  /* Product thumbnails. */
+  .thumb {
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--kc-radius-m);
+    background: var(--kc-fill);
+    color: var(--kc-text-2);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    --mdc-icon-size: 22px;
+  }
+  .thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    background: var(--kc-surface);
+  }
+  /* A hairline inside photos, so white packshots keep their edge. */
+  .thumb.photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kc-text) 10%, transparent);
+    pointer-events: none;
+  }
+
+  .status-expired {
+    color: var(--kc-expired);
+  }
+  .status-today,
+  .status-soon {
+    color: var(--kc-soon);
+  }
+  .status-ok {
+    color: var(--kc-text-2);
+  }
+  .status-none {
+    color: var(--kc-text-2);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .notice {
+    display: flex;
+    gap: var(--kc-space-3);
+    align-items: flex-start;
+    padding: var(--kc-space-3) var(--kc-space-4);
+    border-radius: var(--kc-radius-l);
+    background: var(--kc-fill);
+    color: var(--kc-text);
+    font-size: var(--kc-font-m);
+    line-height: 1.45;
+    --mdc-icon-size: 20px;
+  }
+  .notice.error {
+    background: var(--kc-expired-fill);
+  }
+  .notice.error > .kc-icon,
+  .notice.error > ha-svg-icon {
+    color: var(--kc-expired);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn,
+    .chip {
+      transition: none;
+    }
+    .btn:active:not(:disabled),
+    .chip:active {
+      transform: none;
+    }
+  }
+`;var Y1=[],B3=0;var T3=V=>Y1.push(V),u2=V=>{let H=Y1.indexOf(V);H!==-1&&Y1.splice(H,1)},$=V=>{let H=V.duration??(V.action?6e3:4e3),C=Y1[Y1.length-1];if(C){C.showToast({...V,duration:H});return}let L=document.querySelector("home-assistant");if(L){L.dispatchEvent(new CustomEvent("hass-notification",{detail:{message:V.message,duration:H,dismissable:!0,bottomOffset:B3,action:V.action&&{text:V.action.text,action:V.action.run}},bubbles:!0,composed:!0}));return}let r=document.querySelector("kc-toast-stack");r||(r=document.createElement("kc-toast-stack"),r.classList.add("page"),document.body.append(r)),r.style.setProperty("--kc-toast-offset",`${B3}px`),r.showToast({...V,duration:H})},E0=0,X1=class extends B{constructor(){super(...arguments);this.items=[];this.timers=new Map}showToast(C){let L={...C,id:++E0,shown:!1};this.items.forEach(r=>this.hide(r.id)),this.items=[...this.items,L],requestAnimationFrame(()=>requestAnimationFrame(()=>{L.shown=!0,this.requestUpdate()})),this.timers.set(L.id,window.setTimeout(()=>this.hide(L.id),C.duration??4e3))}hide(C){window.clearTimeout(this.timers.get(C)),this.timers.delete(C);let L=this.items.find(r=>r.id===C);if(!L||!L.shown){this.items=this.items.filter(r=>r.id!==C);return}L.shown=!1,this.requestUpdate(),window.setTimeout(()=>{this.items=this.items.filter(r=>r.id!==C)},200)}disconnectedCallback(){super.disconnectedCallback(),this.timers.forEach(C=>window.clearTimeout(C)),this.timers.clear(),this.items=[]}render(){return m`<div class="stack" role="status" aria-live="polite">
+      ${k3(this.items,C=>C.id,C=>m`<div class="toast ${C.shown?"shown":""}">
+            <span class="message">${C.message}</span>
+            ${C.action?m`<button
+                  type="button"
+                  class="action"
+                  @click=${()=>{C.action.run(),this.hide(C.id)}}
+                >
+                  ${C.action.text}
+                </button>`:""}
+          </div>`)}
+    </div>`}};X1.styles=[G,z,b`
+      :host {
+        display: block;
+        pointer-events: none;
+      }
+      :host(.page) {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: calc(var(--kc-safe-bottom) + var(--kc-space-4) + var(--kc-toast-offset, 0px));
+        z-index: 8;
+      }
+      .stack {
+        display: grid;
+        justify-items: center;
+        padding: 0 var(--kc-space-4);
+      }
+      .toast {
+        grid-area: 1 / 1;
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: var(--kc-space-2);
+        min-height: 48px;
+        width: min(100%, 560px);
+        padding: var(--kc-space-1) var(--kc-space-2) var(--kc-space-1) var(--kc-space-4);
+        border-radius: var(--kc-radius-s);
+        background: var(--ha-color-neutral-10, #202020);
+        color: var(--ha-color-on-neutral-loud, #fff);
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.24);
+        font-size: var(--kc-font-m);
+        opacity: 0;
+        transform: translateY(8px);
+        transition:
+          opacity 150ms ease,
+          transform 150ms ease;
+      }
+      .toast.shown {
+        opacity: 1;
+        transform: none;
+      }
+      .message {
+        flex: 1;
+        min-width: 0;
+        padding: var(--kc-space-2) 0;
+      }
+      .action {
+        flex: none;
+        min-height: 40px;
+        padding: 0 var(--kc-space-3);
+        border: none;
+        border-radius: var(--kc-radius-pill);
+        background: transparent;
+        color: var(--ha-color-primary-60, #37c8fd);
+        font: inherit;
+        font-weight: var(--kc-weight-medium);
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .action:active {
+        background: rgba(255, 255, 255, 0.12);
+      }
+      .action:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: -2px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .toast {
+          transform: none;
+        }
+      }
+    `],u([k()],X1.prototype,"items",2);I("kc-toast-stack",X1);var F3=V=>{let[H,C,L]=V.split("-").map(Number);return new Date(H,C-1,L)},U=V=>`${V.getFullYear()}-${String(V.getMonth()+1).padStart(2,"0")}-${String(V.getDate()).padStart(2,"0")}`,a1=()=>{let V=new Date;return new Date(V.getFullYear(),V.getMonth(),V.getDate())},v1=(V,H)=>new Date(V.getFullYear(),V.getMonth(),V.getDate()+H),J1=(V,H)=>{let C=new Date(V.getFullYear(),V.getMonth()+H,1),L=new Date(C.getFullYear(),C.getMonth()+1,0).getDate();return C.setDate(Math.min(V.getDate(),L)),C},F1=V=>V===null?null:Math.round((F3(V).getTime()-a1().getTime())/864e5),_3=(V,H=2)=>{let C=F1(V);return C===null?"none":C<0?"expired":C===0?"today":C<=H?"soon":"ok"},D3=V=>V?.locale?.language||V?.language||navigator.language||"en",E3=new Map,R0=(V,H)=>{let C=V+JSON.stringify(H),L=E3.get(C);if(!L){try{L=new Intl.DateTimeFormat(V,H)}catch{L=new Intl.DateTimeFormat("en",H)}E3.set(C,L)}return L},x1=(V,H,C=!1)=>{let L=F3(H),r=L.getFullYear()===a1().getFullYear();return R0(D3(V),{day:"numeric",month:"short",...r?{}:{year:"numeric"},...C?{weekday:"short"}:{}}).format(L)};var I3=(V,H)=>{let C=F1(H);return C===null||H===null?"No date":C<-1?`Expired ${-C} days ago`:C===-1?"Expired yesterday":C===0?"Expires today":C===1?"Expires tomorrow":C<7?`Expires in ${C} days`:`Expires ${x1(V,H)}`},c2=(V,H)=>{let C=F1(H);if(C===null||H===null)return"No expiry date";let L=x1(V,H,!0);return C<-1?`Expired ${-C} days ago, ${L}`:C===-1?`Expired yesterday, ${L}`:C===0?`Expires today, ${L}`:C===1?`Expires tomorrow, ${L}`:C<14?`Expires in ${C} days, ${L}`:`Expires ${L}`},W2=(V,H)=>{let C=-(F1(H)??0);return C<=0?"today":C===1?"yesterday":C<7?`${C} days ago`:`on ${x1(V,H)}`},K={fridge:"Fridge",freezer:"Freezer",pantry:"Pantry"},C2=V=>`the ${V}`,R3=new Map,A1=(V,H)=>{let C=D3(V),L=R3.get(C);return L||(L=new Intl.NumberFormat(C,{maximumFractionDigits:2}),R3.set(C,L)),L.format(H)},n1=V=>!V||V.unit==="pcs",y1=(V,H,C)=>n1(H)&&C===1?"":`${A1(V,C)} ${H?.unit??"pcs"}`,N3=(V,H)=>{if(!(!H||!V)){for(let C of Object.values(V.states))if(C.entity_id.startsWith("person.")&&C.attributes.user_id===H)return C.attributes.friendly_name;if(V.user?.id===H)return V.user.name}},Z2=V=>V.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l").replace(/ß/g,"ss");var $3=(V,H)=>({text:"Undo",run:()=>T1(V,H).then(()=>{},C=>$({message:D(C)==="undo_conflict"?"Can't undo: it changed since":"Couldn't undo. Try again."}))}),H2=V=>n1(V.product)&&V.packages[0].quantity>1,S2=async(V,H)=>{let C=H.packages[0],L=H.product?.name??"it",r=H2(H);try{let{event_id:M}=await O1(V,C.id,r?1:void 0);j("success"),$({message:r?`Used one ${L}`:`Used up ${L}`,action:$3(V,M)})}catch{j("failure"),$({message:`Couldn't use ${L}. Try again.`})}},U3=async(V,H)=>{let C=H.packages[0],L=H.product?.name??"it";try{let{event_id:r}=await K1(V,C.id,{quantity:C.quantity+1});$({message:`${L}: ${C.quantity+1} now`,action:$3(V,r)})}catch{$({message:`Couldn't change ${L}. Try again.`})}};var F0=[[/ice.?cream|frozen.?dessert|lody|eis\b/i,H3],[/egg|jaj|eier/i,Q5],[/milk|mlek|milch|kefir|buttermilk|maślank|drink|beverage|juice|sok\b|saft/i,W5],[/dairy|yog|skyr|cheese|ser\b|käse|kase|twar|quark|butter|masł|masl/i,N5],[/sausage|wurst|kiełb|kielb|ham|szynk|schinken/i,i3],[/meat|chicken|kurcz|beef|pork|mięs|mies|fleisch|poultry/i,X5],[/fish|ryb|fisch|salmon|łoś/i,q5],[/vegetable|warzyw|gemüse|spinach|szpinak|carrot|salad|sałat|kraut|ogór|ogor|pickle/i,D5],[/fruit|owoc|obst|berr|apple|jabł/i,C3],[/bread|chleb|brot|bun|bułk|brezel|pretzel|tortilla|bakery/i,F5],[/pasta|makaron|nudel|noodle|pierog|dumpling|flour|mąka|mehl|rice|ryż/i,M3],[/water|wod|soda|beer|piwo|bottle/i,R5],[/peanut|nut|orzech|nuss|spread/i,e3],[/snack|crisp|chips|cookie|biscuit|ciast|keks|chocolate|czekol|candy|sweet/i,U5]],_0=V=>{let H=`${V?.category??""} ${V?.name??""}`;return F0.find(([C])=>C.test(H))?.[1]??Y5},_1=(V,H)=>m`<div
+    class="thumb ${V?.image_url?"photo":""}"
+    style=${H?`width:${H}px;height:${H}px`:l}
+    aria-hidden="true"
+  >
+    ${V?.image_url?m`<img
+          src=${V.image_url}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          referrerpolicy="no-referrer"
+          @error=${C=>C.target.hidden=!0}
+        />`:f(_0(V))}
+  </div>`;var D0={fridge:J5,freezer:o3,pantry:G5},G2=(V,H,C={})=>{let{product:L}=H,r=L?.name??"Unknown product",M=H.packages.length,e=M>1?`\xD7${M}`:y1(V,L,H.packages[0].quantity),t=H2(H);return m`<li class="row">
+    <button type="button" class="row-main" @click=${()=>C.onOpen?.(H)}>
+      ${_1(L)}
+      <span class="text">
+        <span class="name"
+          ><span class="name-text">${r}</span>${e?m`<span class="count">${e}</span>`:l}</span
+        >
+        <span class="sub">
+          ${C.showLocation?m`<span class="where" title=${K[H.location]}
+                >${f(D0[H.location])}<span class="visually-hidden"
+                  >${K[H.location]}</span
+                ></span
+              >`:l}
+          <span class="when status-${H.status}">${I3(V,H.expires)}</span>${H.opened?m`<span class="opened">, opened</span>`:l}
+        </span>
+      </span>
+    </button>
+    ${C.trailing??(C.onQuickUse?N(t?r3:v2,t?`Use one ${r}`:`${r} used up`,()=>C.onQuickUse(H),"quick"):l)}
+  </li>`},W3=b`
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    min-height: 64px;
+    padding-right: var(--kc-space-1);
+  }
+  .row-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--kc-space-3);
+    align-self: stretch;
+    padding: var(--kc-space-2) var(--kc-space-2) var(--kc-space-2) var(--kc-space-4);
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    border-radius: 0;
+    transition: background-color var(--kc-duration-fast) ease;
+  }
+  .row-main:active {
+    background-color: var(--kc-fill);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .row-main:hover {
+      background-color: var(--kc-fill);
+    }
+  }
+  .row-main:focus-visible {
+    outline: 2px solid var(--kc-text);
+    outline-offset: -2px;
+  }
+  .text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .name {
+    display: flex;
+    align-items: baseline;
+    gap: var(--kc-space-1);
+    font-size: var(--kc-font-l);
+    line-height: 1.3;
+    color: var(--kc-text);
+  }
+  .name-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .count {
+    flex: none;
+    color: var(--kc-text-2);
+    font-size: var(--kc-font-m);
+    font-variant-numeric: tabular-nums;
+  }
+  .sub {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    font-size: var(--kc-font-m);
+    color: var(--kc-text-2);
+    white-space: nowrap;
+  }
+  .where {
+    display: inline-flex;
+    margin-right: 6px;
+    --mdc-icon-size: 16px;
+  }
+  .when {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+    --mdc-icon-size: 16px;
+  }
+  .when.status-expired,
+  .when.status-today,
+  .when.status-soon {
+    font-weight: var(--kc-weight-medium);
+  }
+  .opened {
+    flex: none;
+  }
+  .row .quick {
+    color: var(--kc-text-2);
+  }
+`;var G3="(max-width: 600px)",z2=t2(G3),Q2=300,q2=200,V1=class extends B{constructor(){super(...arguments);this.open=!1;this.heading="";this.hideHeading=!1}connectedCallback(){super.connectedCallback(),this.toggleAttribute("no-footer",!this.querySelector(":scope > [slot=footer]"))}showToast(C){this.toasts?.showToast(C)}close(){!this.dialog?.open||this.closing||(this.dataset.state="closing",u2(this),this.panel.style.transform="",this.closing=window.setTimeout(()=>{this.closing=void 0,this.dialog.close(),delete this.dataset.state,this.open=!1,k1(this,"closed")},q2))}updated(C){C.has("open")&&(this.open&&!this.dialog.open?(window.clearTimeout(this.closing),this.closing=void 0,this.dataset.state="entering",this.dialog.showModal(),T3(this),requestAnimationFrame(()=>requestAnimationFrame(()=>{this.dataset.state==="entering"&&(this.dataset.state="open")}))):!this.open&&this.dialog.open&&(this.open=!0,this.close()))}disconnectedCallback(){super.disconnectedCallback(),u2(this),window.clearTimeout(this.closing)}onCancel(C){C.preventDefault(),this.close()}onPointerDown(C){!matchMedia(G3).matches||this.drag||C.button!==0||C.target.closest("button, a, input, ha-icon-button")||(this.drag={y:C.clientY,t:performance.now(),dy:0,id:C.pointerId},C.currentTarget.setPointerCapture(C.pointerId),this.panel.style.transition="none")}onPointerMove(C){if(!this.drag||C.pointerId!==this.drag.id)return;let L=C.clientY-this.drag.y;this.drag.dy=L;let r=L>0?L:-Math.sqrt(-L)*2;this.panel.style.transform=`translateY(${r}px)`}onPointerUp(C){if(!this.drag||C.pointerId!==this.drag.id)return;let{dy:L,t:r}=this.drag;this.drag=void 0,this.panel.style.transition="";let M=L/(performance.now()-r);L>120||L>10&&M>.5?this.close():this.panel.style.transform=""}render(){return m`<dialog
+      aria-label=${this.heading}
+      @cancel=${this.onCancel}
+      @close=${()=>{this.open&&!this.closing&&(this.open=!1,u2(this),k1(this,"closed"))}}
+    >
+      <div class="scrim" @click=${()=>this.close()}></div>
+      <div class="panel">
+        <div
+          class="top"
+          @pointerdown=${this.onPointerDown}
+          @pointermove=${this.onPointerMove}
+          @pointerup=${this.onPointerUp}
+          @pointercancel=${this.onPointerUp}
+        >
+          <div class="handle" aria-hidden="true"></div>
+          <header>
+            <h2 class=${this.hideHeading?"visually-hidden":""}>${this.heading}</h2>
+            <slot name="header-actions"></slot>
+            ${N($5,"Close",()=>this.close(),"close")}
+          </header>
+        </div>
+        <div class="body"><slot></slot></div>
+        <div class="footer">
+          <slot
+            name="footer"
+            @slotchange=${C=>this.toggleAttribute("no-footer",!C.target.assignedElements().length)}
+          ></slot>
+        </div>
+        <kc-toast-stack class="toasts"></kc-toast-stack>
+      </div>
+    </dialog>`}};V1.styles=[G,z,b`
+      dialog {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: transparent;
+        overflow: hidden;
+        color: var(--kc-text);
+      }
+      dialog::backdrop {
+        background: transparent;
+      }
+      .scrim {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        opacity: 0;
+        transition: opacity ${Q2}ms ease;
+      }
+      .panel {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        background: var(--kc-surface);
+        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.24);
+        transition: transform ${Q2}ms var(--kc-ease-drawer);
+        overflow: hidden;
+        isolation: isolate;
+      }
+      :host([data-state="open"]) .scrim {
+        opacity: 1;
+      }
+      :host([data-state="closing"]) .scrim {
+        opacity: 0;
+        transition-duration: ${q2}ms;
+      }
+      :host([data-state="closing"]) .panel {
+        transition-duration: ${q2}ms;
+      }
+
+      /* Phones: a bottom sheet. */
+      @media ${z2} {
+        .panel {
+          left: 0;
+          right: 0;
+          bottom: 0;
+          max-height: calc(100dvh - var(--kc-safe-top) - var(--kc-space-6));
+          border-radius: var(--kc-radius-sheet) var(--kc-radius-sheet) 0 0;
+          transform: translateY(100%);
+        }
+        .footer {
+          padding-bottom: calc(var(--kc-space-3) + var(--kc-safe-bottom));
+        }
+        :host([no-footer]) .body {
+          padding-bottom: calc(var(--kc-space-5) + var(--kc-safe-bottom));
+        }
+      }
+      /* Wide screens: a side sheet. */
+      @media not ${z2} {
+        .panel {
+          top: 0;
+          right: 0;
+          bottom: 0;
+          width: min(440px, 100vw);
+          border-radius: var(--kc-radius-sheet) 0 0 var(--kc-radius-sheet);
+          transform: translateX(100%);
+        }
+        .handle {
+          display: none;
+        }
+      }
+      :host([data-state="open"]) .panel {
+        transform: none;
+      }
+
+      .top {
+        flex: none;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      @media not ${z2} {
+        .top {
+          touch-action: auto;
+        }
+      }
+      .handle {
+        width: 36px;
+        height: 4px;
+        margin: var(--kc-space-2) auto 0;
+        border-radius: 2px;
+        background: color-mix(in srgb, var(--kc-text) 24%, transparent);
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: var(--kc-space-1);
+        min-height: 56px;
+        padding: 0 var(--kc-space-1) 0 var(--kc-space-5);
+      }
+      h2 {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        font-size: var(--kc-font-xl);
+        font-weight: var(--kc-weight-normal);
+        line-height: 1.25;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      h2.visually-hidden + slot {
+        flex: 1;
+      }
+      header .close {
+        margin-left: auto;
+      }
+      .body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0 var(--kc-space-5) var(--kc-space-4);
+      }
+      .footer {
+        flex: none;
+        display: flex;
+        gap: var(--kc-space-2);
+        padding: var(--kc-space-3) var(--kc-space-5);
+        border-top: 1px solid var(--kc-divider);
+      }
+      :host([no-footer]) .footer {
+        display: none;
+      }
+      .toasts {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: calc(var(--kc-space-4) + var(--kc-safe-bottom));
+        z-index: 1;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .panel {
+          transform: none !important;
+          opacity: 0;
+          transition: opacity ${Q2}ms ease;
+        }
+        :host([data-state="open"]) .panel {
+          opacity: 1;
+        }
+      }
+    `],u([F({type:Boolean,reflect:!0})],V1.prototype,"open",2),u([F()],V1.prototype,"heading",2),u([F({type:Boolean,attribute:"hide-heading"})],V1.prototype,"hideHeading",2),u([q("dialog")],V1.prototype,"dialog",2),u([q(".panel")],V1.prototype,"panel",2),u([q("kc-toast-stack")],V1.prototype,"toasts",2);I("kc-sheet",V1);function I0(V,H){var C=Object.setPrototypeOf;C?C(V,H):V.__proto__=H}function N0(V,H){H===void 0&&(H=V.constructor);var C=Error.captureStackTrace;C&&C(V,H)}var $0=(function(){var V=function(C,L){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(r,M){r.__proto__=M}||function(r,M){for(var e in M)Object.prototype.hasOwnProperty.call(M,e)&&(r[e]=M[e])},V(C,L)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),z3=(function(V){$0(H,V);function H(C,L){var r=this.constructor,M=V.call(this,C,L)||this;return Object.defineProperty(M,"name",{value:r.name,enumerable:!1,configurable:!0}),I0(M,r.prototype),N0(M),M}return H})(Error);var U0=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),W0=(function(V){U0(H,V);function H(C){C===void 0&&(C=void 0);var L=V.call(this,C)||this;return L.message=C,L}return H.prototype.getKind=function(){var C=this.constructor;return C.kind},H.kind="Exception",H})(z3),Q=W0;var G0=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),z0=(function(V){G0(H,V);function H(){return V!==null&&V.apply(this,arguments)||this}return H.kind="IllegalArgumentException",H})(Q),w=z0;var Q0=(function(){function V(H){if(this.binarizer=H,H===null)throw new w("Binarizer must be non-null.")}return V.prototype.getWidth=function(){return this.binarizer.getWidth()},V.prototype.getHeight=function(){return this.binarizer.getHeight()},V.prototype.getBlackRow=function(H,C){return this.binarizer.getBlackRow(H,C)},V.prototype.getBlackMatrix=function(){return(this.matrix===null||this.matrix===void 0)&&(this.matrix=this.binarizer.getBlackMatrix()),this.matrix},V.prototype.isCropSupported=function(){return this.binarizer.getLuminanceSource().isCropSupported()},V.prototype.crop=function(H,C,L,r){var M=this.binarizer.getLuminanceSource().crop(H,C,L,r);return new V(this.binarizer.createBinarizer(M))},V.prototype.isRotateSupported=function(){return this.binarizer.getLuminanceSource().isRotateSupported()},V.prototype.rotateCounterClockwise=function(){var H=this.binarizer.getLuminanceSource().rotateCounterClockwise();return new V(this.binarizer.createBinarizer(H))},V.prototype.rotateCounterClockwise45=function(){var H=this.binarizer.getLuminanceSource().rotateCounterClockwise45();return new V(this.binarizer.createBinarizer(H))},V.prototype.toString=function(){try{return this.getBlackMatrix().toString()}catch{return""}},V})(),Q3=Q0;var j2;(function(V){V[V.OTHER=0]="OTHER",V[V.PURE_BARCODE=1]="PURE_BARCODE",V[V.POSSIBLE_FORMATS=2]="POSSIBLE_FORMATS",V[V.TRY_HARDER=3]="TRY_HARDER",V[V.CHARACTER_SET=4]="CHARACTER_SET",V[V.ALLOWED_LENGTHS=5]="ALLOWED_LENGTHS",V[V.ASSUME_CODE_39_CHECK_DIGIT=6]="ASSUME_CODE_39_CHECK_DIGIT",V[V.ENABLE_CODE_39_EXTENDED_MODE=7]="ENABLE_CODE_39_EXTENDED_MODE",V[V.ASSUME_GS1=8]="ASSUME_GS1",V[V.RETURN_CODABAR_START_END=9]="RETURN_CODABAR_START_END",V[V.NEED_RESULT_POINT_CALLBACK=10]="NEED_RESULT_POINT_CALLBACK",V[V.ALLOWED_EAN_EXTENSIONS=11]="ALLOWED_EAN_EXTENSIONS"})(j2||(j2={}));var E=j2;var q0=(function(){function V(H){this.source=H}return V.prototype.getLuminanceSource=function(){return this.source},V.prototype.getWidth=function(){return this.source.getWidth()},V.prototype.getHeight=function(){return this.source.getHeight()},V})(),q3=q0;var j0=(function(){function V(){}return V.arraycopy=function(H,C,L,r,M){if(H===L&&C<r)for(r+=M-1,C+=M-1;M--;)L[r--]=H[C--];else for(;M--;)L[r++]=H[C++]},V.currentTimeMillis=function(){return Date.now()},V})(),_=j0;var K0=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),X0=(function(V){K0(H,V);function H(){return V!==null&&V.apply(this,arguments)||this}return H.kind="IndexOutOfBoundsException",H})(Q),j3=X0;var Y0=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),J0=(function(V){Y0(H,V);function H(C,L){C===void 0&&(C=void 0),L===void 0&&(L=void 0);var r=V.call(this,L)||this;return r.index=C,r.message=L,r}return H.kind="ArrayIndexOutOfBoundsException",H})(j3),K2=J0;var C7=function(V){var H=typeof Symbol=="function"&&Symbol.iterator,C=H&&V[H],L=0;if(C)return C.call(V);if(V&&typeof V.length=="number")return{next:function(){return V&&L>=V.length&&(V=void 0),{value:V&&V[L++],done:!V}}};throw new TypeError(H?"Object is not iterable.":"Symbol.iterator is not defined.")},H7=(function(){function V(){}return V.fill=function(H,C){for(var L=0,r=H.length;L<r;L++)H[L]=C},V.fillWithin=function(H,C,L,r){V.rangeCheck(H.length,C,L);for(var M=C;M<L;M++)H[M]=r},V.rangeCheck=function(H,C,L){if(C>L)throw new w("fromIndex("+C+") > toIndex("+L+")");if(C<0)throw new K2(C);if(L>H)throw new K2(L)},V.asList=function(){for(var H=[],C=0;C<arguments.length;C++)H[C]=arguments[C];return H},V.create=function(H,C,L){var r=Array.from({length:H});return r.map(function(M){return Array.from({length:C}).fill(L)})},V.createInt32Array=function(H,C,L){var r=Array.from({length:H});return r.map(function(M){return Int32Array.from({length:C}).fill(L)})},V.equals=function(H,C){if(!H||!C||!H.length||!C.length||H.length!==C.length)return!1;for(var L=0,r=H.length;L<r;L++)if(H[L]!==C[L])return!1;return!0},V.hashCode=function(H){var C,L;if(H===null)return 0;var r=1;try{for(var M=C7(H),e=M.next();!e.done;e=M.next()){var t=e.value;r=31*r+t}}catch(i){C={error:i}}finally{try{e&&!e.done&&(L=M.return)&&L.call(M)}finally{if(C)throw C.error}}return r},V.fillUint8Array=function(H,C){for(var L=0;L!==H.length;L++)H[L]=C},V.copyOf=function(H,C){return H.slice(0,C)},V.copyOfUint8Array=function(H,C){if(H.length<=C){var L=new Uint8Array(C);return L.set(H),L}return H.slice(0,C)},V.copyOfRange=function(H,C,L){var r=L-C,M=new Int32Array(r);return _.arraycopy(H,C,M,0,r),M},V.binarySearch=function(H,C,L){L===void 0&&(L=V.numberComparator);for(var r=0,M=H.length-1;r<=M;){var e=M+r>>1,t=L(C,H[e]);if(t>0)r=e+1;else if(t<0)M=e-1;else return e}return-r-1},V.numberComparator=function(H,C){return H-C},V})(),D1=H7;var V7=(function(){function V(){}return V.numberOfTrailingZeros=function(H){var C;if(H===0)return 32;var L=31;return C=H<<16,C!==0&&(L-=16,H=C),C=H<<8,C!==0&&(L-=8,H=C),C=H<<4,C!==0&&(L-=4,H=C),C=H<<2,C!==0&&(L-=2,H=C),L-(H<<1>>>31)},V.numberOfLeadingZeros=function(H){if(H===0)return 32;var C=1;return H>>>16||(C+=16,H<<=16),H>>>24||(C+=8,H<<=8),H>>>28||(C+=4,H<<=4),H>>>30||(C+=2,H<<=2),C-=H>>>31,C},V.toHexString=function(H){return H.toString(16)},V.toBinaryString=function(H){return String(parseInt(String(H),2))},V.bitCount=function(H){return H=H-(H>>>1&1431655765),H=(H&858993459)+(H>>>2&858993459),H=H+(H>>>4)&252645135,H=H+(H>>>8),H=H+(H>>>16),H&63},V.truncDivision=function(H,C){return Math.trunc(H/C)},V.parseInt=function(H,C){return C===void 0&&(C=void 0),parseInt(H,C)},V.MIN_VALUE_32_BITS=-2147483648,V.MAX_VALUE=Number.MAX_SAFE_INTEGER,V})(),X2=V7;var L7=(function(){function V(H,C){H===void 0?(this.size=0,this.bits=new Int32Array(1)):(this.size=H,C==null?this.bits=V.makeArray(H):this.bits=C)}return V.prototype.getSize=function(){return this.size},V.prototype.getSizeInBytes=function(){return Math.floor((this.size+7)/8)},V.prototype.ensureCapacity=function(H){if(H>this.bits.length*32){var C=V.makeArray(H);_.arraycopy(this.bits,0,C,0,this.bits.length),this.bits=C}},V.prototype.get=function(H){return(this.bits[Math.floor(H/32)]&1<<(H&31))!==0},V.prototype.set=function(H){this.bits[Math.floor(H/32)]|=1<<(H&31)},V.prototype.flip=function(H){this.bits[Math.floor(H/32)]^=1<<(H&31)},V.prototype.getNextSet=function(H){var C=this.size;if(H>=C)return C;var L=this.bits,r=Math.floor(H/32),M=L[r];M&=~((1<<(H&31))-1);for(var e=L.length;M===0;){if(++r===e)return C;M=L[r]}var t=r*32+X2.numberOfTrailingZeros(M);return t>C?C:t},V.prototype.getNextUnset=function(H){var C=this.size;if(H>=C)return C;var L=this.bits,r=Math.floor(H/32),M=~L[r];M&=~((1<<(H&31))-1);for(var e=L.length;M===0;){if(++r===e)return C;M=~L[r]}var t=r*32+X2.numberOfTrailingZeros(M);return t>C?C:t},V.prototype.setBulk=function(H,C){this.bits[Math.floor(H/32)]=C},V.prototype.setRange=function(H,C){if(C<H||H<0||C>this.size)throw new w;if(C!==H){C--;for(var L=Math.floor(H/32),r=Math.floor(C/32),M=this.bits,e=L;e<=r;e++){var t=e>L?0:H&31,i=e<r?31:C&31,o=(2<<i)-(1<<t);M[e]|=o}}},V.prototype.clear=function(){for(var H=this.bits.length,C=this.bits,L=0;L<H;L++)C[L]=0},V.prototype.isRange=function(H,C,L){if(C<H||H<0||C>this.size)throw new w;if(C===H)return!0;C--;for(var r=Math.floor(H/32),M=Math.floor(C/32),e=this.bits,t=r;t<=M;t++){var i=t>r?0:H&31,o=t<M?31:C&31,n=(2<<o)-(1<<i)&4294967295;if((e[t]&n)!==(L?n:0))return!1}return!0},V.prototype.appendBit=function(H){this.ensureCapacity(this.size+1),H&&(this.bits[Math.floor(this.size/32)]|=1<<(this.size&31)),this.size++},V.prototype.appendBits=function(H,C){if(C<0||C>32)throw new w("Num bits must be between 0 and 32");this.ensureCapacity(this.size+C);for(var L=C;L>0;L--)this.appendBit((H>>L-1&1)===1)},V.prototype.appendBitArray=function(H){var C=H.size;this.ensureCapacity(this.size+C);for(var L=0;L<C;L++)this.appendBit(H.get(L))},V.prototype.xor=function(H){if(this.size!==H.size)throw new w("Sizes don't match");for(var C=this.bits,L=0,r=C.length;L<r;L++)C[L]^=H.bits[L]},V.prototype.toBytes=function(H,C,L,r){for(var M=0;M<r;M++){for(var e=0,t=0;t<8;t++)this.get(H)&&(e|=1<<7-t),H++;C[L+M]=e}},V.prototype.getBitArray=function(){return this.bits},V.prototype.reverse=function(){for(var H=new Int32Array(this.bits.length),C=Math.floor((this.size-1)/32),L=C+1,r=this.bits,M=0;M<L;M++){var e=r[M];e=e>>1&1431655765|(e&1431655765)<<1,e=e>>2&858993459|(e&858993459)<<2,e=e>>4&252645135|(e&252645135)<<4,e=e>>8&16711935|(e&16711935)<<8,e=e>>16&65535|(e&65535)<<16,H[C-M]=e}if(this.size!==L*32){for(var t=L*32-this.size,i=H[0]>>>t,M=1;M<L;M++){var o=H[M];i|=o<<32-t,H[M-1]=i,i=o>>>t}H[L-1]=i}this.bits=H},V.makeArray=function(H){return new Int32Array(Math.floor((H+31)/32))},V.prototype.equals=function(H){if(!(H instanceof V))return!1;var C=H;return this.size===C.size&&D1.equals(this.bits,C.bits)},V.prototype.hashCode=function(){return 31*this.size+D1.hashCode(this.bits)},V.prototype.toString=function(){for(var H="",C=0,L=this.size;C<L;C++)(C&7)===0&&(H+=" "),H+=this.get(C)?"X":".";return H},V.prototype.clone=function(){return new V(this.size,this.bits.slice())},V.prototype.toArray=function(){for(var H=[],C=0,L=this.size;C<L;C++)H.push(this.get(C));return H},V})(),d1=L7;var r7=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),M7=(function(V){r7(H,V);function H(){return V!==null&&V.apply(this,arguments)||this}return H.getFormatInstance=function(){return new H},H.kind="FormatException",H})(Q),X=M7;var e7=function(V){var H=typeof Symbol=="function"&&Symbol.iterator,C=H&&V[H],L=0;if(C)return C.call(V);if(V&&typeof V.length=="number")return{next:function(){return V&&L>=V.length&&(V=void 0),{value:V&&V[L++],done:!V}}};throw new TypeError(H?"Object is not iterable.":"Symbol.iterator is not defined.")},Z;(function(V){V[V.Cp437=0]="Cp437",V[V.ISO8859_1=1]="ISO8859_1",V[V.ISO8859_2=2]="ISO8859_2",V[V.ISO8859_3=3]="ISO8859_3",V[V.ISO8859_4=4]="ISO8859_4",V[V.ISO8859_5=5]="ISO8859_5",V[V.ISO8859_6=6]="ISO8859_6",V[V.ISO8859_7=7]="ISO8859_7",V[V.ISO8859_8=8]="ISO8859_8",V[V.ISO8859_9=9]="ISO8859_9",V[V.ISO8859_10=10]="ISO8859_10",V[V.ISO8859_11=11]="ISO8859_11",V[V.ISO8859_13=12]="ISO8859_13",V[V.ISO8859_14=13]="ISO8859_14",V[V.ISO8859_15=14]="ISO8859_15",V[V.ISO8859_16=15]="ISO8859_16",V[V.SJIS=16]="SJIS",V[V.Cp1250=17]="Cp1250",V[V.Cp1251=18]="Cp1251",V[V.Cp1252=19]="Cp1252",V[V.Cp1256=20]="Cp1256",V[V.UnicodeBigUnmarked=21]="UnicodeBigUnmarked",V[V.UTF8=22]="UTF8",V[V.ASCII=23]="ASCII",V[V.Big5=24]="Big5",V[V.GB18030=25]="GB18030",V[V.EUC_KR=26]="EUC_KR"})(Z||(Z={}));var t7=(function(){function V(H,C,L){for(var r,M,e=[],t=3;t<arguments.length;t++)e[t-3]=arguments[t];this.valueIdentifier=H,this.name=L,typeof C=="number"?this.values=Int32Array.from([C]):this.values=C,this.otherEncodingNames=e,V.VALUE_IDENTIFIER_TO_ECI.set(H,this),V.NAME_TO_ECI.set(L,this);for(var i=this.values,o=0,n=i.length;o!==n;o++){var a=i[o];V.VALUES_TO_ECI.set(a,this)}try{for(var A=e7(e),d=A.next();!d.done;d=A.next()){var p=d.value;V.NAME_TO_ECI.set(p,this)}}catch(v){r={error:v}}finally{try{d&&!d.done&&(M=A.return)&&M.call(A)}finally{if(r)throw r.error}}}return V.prototype.getValueIdentifier=function(){return this.valueIdentifier},V.prototype.getName=function(){return this.name},V.prototype.getValue=function(){return this.values[0]},V.getCharacterSetECIByValue=function(H){if(H<0||H>=900)throw new X("incorect value");var C=V.VALUES_TO_ECI.get(H);if(C===void 0)throw new X("incorect value");return C},V.getCharacterSetECIByName=function(H){var C=V.NAME_TO_ECI.get(H);if(C===void 0)throw new X("incorect value");return C},V.prototype.equals=function(H){if(!(H instanceof V))return!1;var C=H;return this.getName()===C.getName()},V.VALUE_IDENTIFIER_TO_ECI=new Map,V.VALUES_TO_ECI=new Map,V.NAME_TO_ECI=new Map,V.Cp437=new V(Z.Cp437,Int32Array.from([0,2]),"Cp437"),V.ISO8859_1=new V(Z.ISO8859_1,Int32Array.from([1,3]),"ISO-8859-1","ISO88591","ISO8859_1"),V.ISO8859_2=new V(Z.ISO8859_2,4,"ISO-8859-2","ISO88592","ISO8859_2"),V.ISO8859_3=new V(Z.ISO8859_3,5,"ISO-8859-3","ISO88593","ISO8859_3"),V.ISO8859_4=new V(Z.ISO8859_4,6,"ISO-8859-4","ISO88594","ISO8859_4"),V.ISO8859_5=new V(Z.ISO8859_5,7,"ISO-8859-5","ISO88595","ISO8859_5"),V.ISO8859_6=new V(Z.ISO8859_6,8,"ISO-8859-6","ISO88596","ISO8859_6"),V.ISO8859_7=new V(Z.ISO8859_7,9,"ISO-8859-7","ISO88597","ISO8859_7"),V.ISO8859_8=new V(Z.ISO8859_8,10,"ISO-8859-8","ISO88598","ISO8859_8"),V.ISO8859_9=new V(Z.ISO8859_9,11,"ISO-8859-9","ISO88599","ISO8859_9"),V.ISO8859_10=new V(Z.ISO8859_10,12,"ISO-8859-10","ISO885910","ISO8859_10"),V.ISO8859_11=new V(Z.ISO8859_11,13,"ISO-8859-11","ISO885911","ISO8859_11"),V.ISO8859_13=new V(Z.ISO8859_13,15,"ISO-8859-13","ISO885913","ISO8859_13"),V.ISO8859_14=new V(Z.ISO8859_14,16,"ISO-8859-14","ISO885914","ISO8859_14"),V.ISO8859_15=new V(Z.ISO8859_15,17,"ISO-8859-15","ISO885915","ISO8859_15"),V.ISO8859_16=new V(Z.ISO8859_16,18,"ISO-8859-16","ISO885916","ISO8859_16"),V.SJIS=new V(Z.SJIS,20,"SJIS","Shift_JIS"),V.Cp1250=new V(Z.Cp1250,21,"Cp1250","windows-1250"),V.Cp1251=new V(Z.Cp1251,22,"Cp1251","windows-1251"),V.Cp1252=new V(Z.Cp1252,23,"Cp1252","windows-1252"),V.Cp1256=new V(Z.Cp1256,24,"Cp1256","windows-1256"),V.UnicodeBigUnmarked=new V(Z.UnicodeBigUnmarked,25,"UnicodeBigUnmarked","UTF-16BE","UnicodeBig"),V.UTF8=new V(Z.UTF8,26,"UTF8","UTF-8"),V.ASCII=new V(Z.ASCII,Int32Array.from([27,170]),"ASCII","US-ASCII"),V.Big5=new V(Z.Big5,28,"Big5"),V.GB18030=new V(Z.GB18030,29,"GB18030","GB2312","EUC_CN","GBK"),V.EUC_KR=new V(Z.EUC_KR,30,"EUC_KR","EUC-KR"),V})(),Y=t7;var i7=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),o7=(function(V){i7(H,V);function H(){return V!==null&&V.apply(this,arguments)||this}return H.kind="UnsupportedOperationException",H})(Q),I1=o7;var a7=(function(){function V(){}return V.decode=function(H,C){var L=this.encodingName(C);return this.customDecoder?this.customDecoder(H,L):typeof TextDecoder>"u"||this.shouldDecodeOnFallback(L)?this.decodeFallback(H,L):new TextDecoder(L).decode(H)},V.shouldDecodeOnFallback=function(H){return!1},V.encode=function(H,C){var L=this.encodingName(C);return this.customEncoder?this.customEncoder(H,L):typeof TextEncoder>"u"?this.encodeFallback(H):new TextEncoder().encode(H)},V.isBrowser=function(){return typeof window<"u"&&{}.toString.call(window)==="[object Window]"},V.encodingName=function(H){return typeof H=="string"?H:H.getName()},V.encodingCharacterSet=function(H){return H instanceof Y?H:Y.getCharacterSetECIByName(H)},V.decodeFallback=function(H,C){var L=this.encodingCharacterSet(C);if(V.isDecodeFallbackSupported(L)){for(var r="",M=0,e=H.length;M<e;M++){var t=H[M].toString(16);t.length<2&&(t="0"+t),r+="%"+t}return decodeURIComponent(r)}if(L.equals(Y.UnicodeBigUnmarked))return String.fromCharCode.apply(null,Array.from(new Uint16Array(H.buffer)));throw new I1("Encoding ".concat(this.encodingName(C)," not supported by fallback."))},V.isDecodeFallbackSupported=function(H){return H.equals(Y.UTF8)||H.equals(Y.ISO8859_1)||H.equals(Y.ASCII)},V.encodeFallback=function(H){for(var C=btoa(unescape(encodeURIComponent(H))),L=C.split(""),r=[],M=0;M<L.length;M++)r.push(L[M].charCodeAt(0));return new Uint8Array(r)},V})(),Y2=a7;var A7=(function(){function V(){}return V.castAsNonUtf8Char=function(H,C){C===void 0&&(C=null);var L=C?C.getName():this.ISO88591;return Y2.decode(new Uint8Array([H]),L)},V.guessEncoding=function(H,C){if(C!=null&&C.get(E.CHARACTER_SET)!==void 0)return C.get(E.CHARACTER_SET).toString();for(var L=H.length,r=!0,M=!0,e=!0,t=0,i=0,o=0,n=0,a=0,A=0,d=0,p=0,v=0,x=0,h=0,g=H.length>3&&H[0]===239&&H[1]===187&&H[2]===191,c=0;c<L&&(r||M||e);c++){var s=H[c]&255;e&&(t>0?(s&128)===0?e=!1:t--:(s&128)!==0&&((s&64)===0?e=!1:(t++,(s&32)===0?i++:(t++,(s&16)===0?o++:(t++,(s&8)===0?n++:e=!1))))),r&&(s>127&&s<160?r=!1:s>159&&(s<192||s===215||s===247)&&h++),M&&(a>0?s<64||s===127||s>252?M=!1:a--:s===128||s===160||s>239?M=!1:s>160&&s<224?(A++,p=0,d++,d>v&&(v=d)):s>127?(a++,d=0,p++,p>x&&(x=p)):(d=0,p=0))}return e&&t>0&&(e=!1),M&&a>0&&(M=!1),e&&(g||i+o+n>0)?V.UTF8:M&&(V.ASSUME_SHIFT_JIS||v>=3||x>=3)?V.SHIFT_JIS:r&&M?v===2&&A===2||h*10>=L?V.SHIFT_JIS:V.ISO88591:r?V.ISO88591:M?V.SHIFT_JIS:e?V.UTF8:V.PLATFORM_DEFAULT_ENCODING},V.format=function(H){for(var C=[],L=1;L<arguments.length;L++)C[L-1]=arguments[L];var r=-1;function M(t,i,o,n,a,A){if(t==="%%")return"%";if(C[++r]!==void 0){t=n?parseInt(n.substr(1)):void 0;var d=a?parseInt(a.substr(1)):void 0,p;switch(A){case"s":p=C[r];break;case"c":p=C[r][0];break;case"f":p=parseFloat(C[r]).toFixed(t);break;case"p":p=parseFloat(C[r]).toPrecision(t);break;case"e":p=parseFloat(C[r]).toExponential(t);break;case"x":p=parseInt(C[r]).toString(d||16);break;case"d":p=parseFloat(parseInt(C[r],d||10).toPrecision(t)).toFixed(0);break}p=typeof p=="object"?JSON.stringify(p):(+p).toString(d);for(var v=parseInt(o),x=o&&o[0]+""=="0"?"0":" ";p.length<v;)p=i!==void 0?p+x:x+p;return p}}var e=/%(-)?(0?[0-9]+)?([.][0-9]+)?([#][0-9]+)?([scfpexd%])/g;return H.replace(e,M)},V.getBytes=function(H,C){return Y2.encode(H,C)},V.getCharCode=function(H,C){return C===void 0&&(C=0),H.charCodeAt(C)},V.getCharAt=function(H){return String.fromCharCode(H)},V.SHIFT_JIS=Y.SJIS.getName(),V.GB2312="GB2312",V.ISO88591=Y.ISO8859_1.getName(),V.EUC_JP="EUC_JP",V.UTF8=Y.UTF8.getName(),V.PLATFORM_DEFAULT_ENCODING=V.UTF8,V.ASSUME_SHIFT_JIS=!1,V})(),K3=A7;var n7=(function(){function V(H){H===void 0&&(H=""),this.value=H}return V.prototype.enableDecoding=function(H){return this.encoding=H,this},V.prototype.append=function(H){return typeof H=="string"?this.value+=H.toString():this.encoding?this.value+=K3.castAsNonUtf8Char(H,this.encoding):this.value+=String.fromCharCode(H),this},V.prototype.appendChars=function(H,C,L){for(var r=C;C<C+L;r++)this.append(H[r]);return this},V.prototype.length=function(){return this.value.length},V.prototype.charAt=function(H){return this.value.charAt(H)},V.prototype.deleteCharAt=function(H){this.value=this.value.substr(0,H)+this.value.substring(H+1)},V.prototype.setCharAt=function(H,C){this.value=this.value.substr(0,H)+C+this.value.substr(H+1)},V.prototype.substring=function(H,C){return this.value.substring(H,C)},V.prototype.setLengthToZero=function(){this.value=""},V.prototype.toString=function(){return this.value},V.prototype.insert=function(H,C){this.value=this.value.substring(0,H)+C+this.value.substring(H)},V})(),w1=n7;var d7=(function(){function V(H,C,L,r){if(this.width=H,this.height=C,this.rowSize=L,this.bits=r,C==null&&(C=H),this.height=C,H<1||C<1)throw new w("Both dimensions must be greater than 0");L==null&&(L=H+31>>5),this.rowSize=L,r==null&&(this.bits=new Int32Array(this.rowSize*this.height))}return V.parseFromBooleanArray=function(H){for(var C=H.length,L=H[0].length,r=new V(L,C),M=0;M<C;M++)for(var e=H[M],t=0;t<L;t++)e[t]&&r.set(t,M);return r},V.parseFromString=function(H,C,L){if(H===null)throw new w("stringRepresentation cannot be null");for(var r=new Array(H.length),M=0,e=0,t=-1,i=0,o=0;o<H.length;)if(H.charAt(o)===`
+`||H.charAt(o)==="\r"){if(M>e){if(t===-1)t=M-e;else if(M-e!==t)throw new w("row lengths do not match");e=M,i++}o++}else if(H.substring(o,o+C.length)===C)o+=C.length,r[M]=!0,M++;else if(H.substring(o,o+L.length)===L)o+=L.length,r[M]=!1,M++;else throw new w("illegal character encountered: "+H.substring(o));if(M>e){if(t===-1)t=M-e;else if(M-e!==t)throw new w("row lengths do not match");i++}for(var n=new V(t,i),a=0;a<M;a++)r[a]&&n.set(Math.floor(a%t),Math.floor(a/t));return n},V.prototype.get=function(H,C){var L=C*this.rowSize+(H>>5);return(this.bits[L]>>>(H&31)&1)!==0},V.prototype.set=function(H,C){var L=C*this.rowSize+(H>>5);this.bits[L]|=1<<(H&31)&4294967295},V.prototype.unset=function(H,C){var L=C*this.rowSize+(H>>5);this.bits[L]&=~(1<<(H&31)&4294967295)},V.prototype.flip=function(H,C){var L=C*this.rowSize+(H>>5);this.bits[L]^=1<<(H&31)&4294967295},V.prototype.xor=function(H){if(this.width!==H.getWidth()||this.height!==H.getHeight()||this.rowSize!==H.getRowSize())throw new w("input matrix dimensions do not match");for(var C=new d1((this.width>>5)+1),L=this.rowSize,r=this.bits,M=0,e=this.height;M<e;M++)for(var t=M*L,i=H.getRow(M,C).getBitArray(),o=0;o<L;o++)r[t+o]^=i[o]},V.prototype.clear=function(){this.bits.fill(0)},V.prototype.setRegion=function(H,C,L,r){if(C<0||H<0)throw new w("Left and top must be nonnegative");if(r<1||L<1)throw new w("Height and width must be at least 1");var M=H+L,e=C+r;if(e>this.height||M>this.width)throw new w("The region must fit inside the matrix");for(var t=this.rowSize,i=this.bits,o=C;o<e;o++)for(var n=o*t,a=H;a<M;a++)i[n+(a>>5)]|=1<<(a&31)&4294967295},V.prototype.getRow=function(H,C){C==null||C.getSize()<this.width?C=new d1(this.width):C.clear();for(var L=this.rowSize,r=this.bits,M=H*L,e=0;e<L;e++)C.setBulk(e*32,r[M+e]);return C},V.prototype.setRow=function(H,C){_.arraycopy(C.getBitArray(),0,this.bits,H*this.rowSize,this.rowSize)},V.prototype.rotate180=function(){for(var H=this.getWidth(),C=this.getHeight(),L=new d1(H),r=new d1(H),M=0,e=Math.floor((C+1)/2);M<e;M++)L=this.getRow(M,L),r=this.getRow(C-1-M,r),L.reverse(),r.reverse(),this.setRow(M,r),this.setRow(C-1-M,L)},V.prototype.getEnclosingRectangle=function(){for(var H=this.width,C=this.height,L=this.rowSize,r=this.bits,M=H,e=C,t=-1,i=-1,o=0;o<C;o++)for(var n=0;n<L;n++){var a=r[o*L+n];if(a!==0){if(o<e&&(e=o),o>i&&(i=o),n*32<M){for(var A=0;(a<<31-A&4294967295)===0;)A++;n*32+A<M&&(M=n*32+A)}if(n*32+31>t){for(var A=31;!(a>>>A);)A--;n*32+A>t&&(t=n*32+A)}}}return t<M||i<e?null:Int32Array.from([M,e,t-M+1,i-e+1])},V.prototype.getTopLeftOnBit=function(){for(var H=this.rowSize,C=this.bits,L=0;L<C.length&&C[L]===0;)L++;if(L===C.length)return null;for(var r=L/H,M=L%H*32,e=C[L],t=0;(e<<31-t&4294967295)===0;)t++;return M+=t,Int32Array.from([M,r])},V.prototype.getBottomRightOnBit=function(){for(var H=this.rowSize,C=this.bits,L=C.length-1;L>=0&&C[L]===0;)L--;if(L<0)return null;for(var r=Math.floor(L/H),M=Math.floor(L%H)*32,e=C[L],t=31;!(e>>>t);)t--;return M+=t,Int32Array.from([M,r])},V.prototype.getWidth=function(){return this.width},V.prototype.getHeight=function(){return this.height},V.prototype.getRowSize=function(){return this.rowSize},V.prototype.equals=function(H){if(!(H instanceof V))return!1;var C=H;return this.width===C.width&&this.height===C.height&&this.rowSize===C.rowSize&&D1.equals(this.bits,C.bits)},V.prototype.hashCode=function(){var H=this.width;return H=31*H+this.width,H=31*H+this.height,H=31*H+this.rowSize,H=31*H+D1.hashCode(this.bits),H},V.prototype.toString=function(H,C,L){return H===void 0&&(H="X "),C===void 0&&(C="  "),L===void 0&&(L=`
+`),this.buildToString(H,C,L)},V.prototype.buildToString=function(H,C,L){for(var r=new w1,M=0,e=this.height;M<e;M++){for(var t=0,i=this.width;t<i;t++)r.append(this.get(t,M)?H:C);r.append(L)}return r.toString()},V.prototype.clone=function(){return new V(this.width,this.height,this.rowSize,this.bits.slice())},V})(),h2=d7;var p7=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),m7=(function(V){p7(H,V);function H(){return V!==null&&V.apply(this,arguments)||this}return H.getNotFoundInstance=function(){return new H},H.kind="NotFoundException",H})(Q),S=m7;var l7=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),v7=(function(V){l7(H,V);function H(C){var L=V.call(this,C)||this;return L.luminances=H.EMPTY,L.buckets=new Int32Array(H.LUMINANCE_BUCKETS),L}return H.prototype.getBlackRow=function(C,L){var r=this.getLuminanceSource(),M=r.getWidth();L==null||L.getSize()<M?L=new d1(M):L.clear(),this.initArrays(M);for(var e=r.getRow(C,this.luminances),t=this.buckets,i=0;i<M;i++)t[(e[i]&255)>>H.LUMINANCE_SHIFT]++;var o=H.estimateBlackPoint(t);if(M<3)for(var i=0;i<M;i++)(e[i]&255)<o&&L.set(i);else for(var n=e[0]&255,a=e[1]&255,i=1;i<M-1;i++){var A=e[i+1]&255;(a*4-n-A)/2<o&&L.set(i),n=a,a=A}return L},H.prototype.getBlackMatrix=function(){var C=this.getLuminanceSource(),L=C.getWidth(),r=C.getHeight(),M=new h2(L,r);this.initArrays(L);for(var e=this.buckets,t=1;t<5;t++)for(var i=Math.floor(r*t/5),o=C.getRow(i,this.luminances),n=Math.floor(L*4/5),a=Math.floor(L/5);a<n;a++){var A=o[a]&255;e[A>>H.LUMINANCE_SHIFT]++}for(var d=H.estimateBlackPoint(e),p=C.getMatrix(),t=0;t<r;t++)for(var v=t*L,a=0;a<L;a++){var A=p[v+a]&255;A<d&&M.set(a,t)}return M},H.prototype.createBinarizer=function(C){return new H(C)},H.prototype.initArrays=function(C){this.luminances.length<C&&(this.luminances=new Uint8ClampedArray(C)),this.buckets.fill(0)},H.estimateBlackPoint=function(C){for(var L=C.length,r=0,M=0,e=0,t=0;t<L;t++)C[t]>e&&(M=t,e=C[t]),C[t]>r&&(r=C[t]);for(var i=0,o=0,t=0;t<L;t++){var n=t-M,a=C[t]*n*n;a>o&&(i=t,o=a)}if(M>i){var A=M;M=i,i=A}if(i-M<=L/16)throw new S;for(var d=i-1,p=-1,t=i-1;t>M;t--){var v=t-M,a=v*v*(i-t)*(r-C[t]);a>p&&(d=t,p=a)}return d<<H.LUMINANCE_SHIFT},H.LUMINANCE_BITS=5,H.LUMINANCE_SHIFT=8-H.LUMINANCE_BITS,H.LUMINANCE_BUCKETS=1<<H.LUMINANCE_BITS,H.EMPTY=Uint8ClampedArray.from([0]),H})(q3),f2=v7;var x7=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),s7=(function(V){x7(H,V);function H(C){var L=V.call(this,C)||this;return L.matrix=null,L}return H.prototype.getBlackMatrix=function(){if(this.matrix!==null)return this.matrix;var C=this.getLuminanceSource(),L=C.getWidth(),r=C.getHeight();if(L>=H.MINIMUM_DIMENSION&&r>=H.MINIMUM_DIMENSION){var M=C.getMatrix(),e=L>>H.BLOCK_SIZE_POWER;(L&H.BLOCK_SIZE_MASK)!==0&&e++;var t=r>>H.BLOCK_SIZE_POWER;(r&H.BLOCK_SIZE_MASK)!==0&&t++;var i=H.calculateBlackPoints(M,e,t,L,r),o=new h2(L,r);H.calculateThresholdForBlock(M,e,t,L,r,i,o),this.matrix=o}else this.matrix=V.prototype.getBlackMatrix.call(this);return this.matrix},H.prototype.createBinarizer=function(C){return new H(C)},H.calculateThresholdForBlock=function(C,L,r,M,e,t,i){for(var o=e-H.BLOCK_SIZE,n=M-H.BLOCK_SIZE,a=0;a<r;a++){var A=a<<H.BLOCK_SIZE_POWER;A>o&&(A=o);for(var d=H.cap(a,2,r-3),p=0;p<L;p++){var v=p<<H.BLOCK_SIZE_POWER;v>n&&(v=n);for(var x=H.cap(p,2,L-3),h=0,g=-2;g<=2;g++){var c=t[d+g];h+=c[x-2]+c[x-1]+c[x]+c[x+1]+c[x+2]}var s=h/25;H.thresholdBlock(C,v,A,s,M,i)}}},H.cap=function(C,L,r){return C<L?L:C>r?r:C},H.thresholdBlock=function(C,L,r,M,e,t){for(var i=0,o=r*e+L;i<H.BLOCK_SIZE;i++,o+=e)for(var n=0;n<H.BLOCK_SIZE;n++)(C[o+n]&255)<=M&&t.set(L+n,r+i)},H.calculateBlackPoints=function(C,L,r,M,e){for(var t=e-H.BLOCK_SIZE,i=M-H.BLOCK_SIZE,o=new Array(r),n=0;n<r;n++){o[n]=new Int32Array(L);var a=n<<H.BLOCK_SIZE_POWER;a>t&&(a=t);for(var A=0;A<L;A++){var d=A<<H.BLOCK_SIZE_POWER;d>i&&(d=i);for(var p=0,v=255,x=0,h=0,g=a*M+d;h<H.BLOCK_SIZE;h++,g+=M){for(var c=0;c<H.BLOCK_SIZE;c++){var s=C[g+c]&255;p+=s,s<v&&(v=s),s>x&&(x=s)}if(x-v>H.MIN_DYNAMIC_RANGE)for(h++,g+=M;h<H.BLOCK_SIZE;h++,g+=M)for(var c=0;c<H.BLOCK_SIZE;c++)p+=C[g+c]&255}var P=p>>H.BLOCK_SIZE_POWER*2;if(x-v<=H.MIN_DYNAMIC_RANGE&&(P=v/2,n>0&&A>0)){var H1=(o[n-1][A]+2*o[n][A-1]+o[n-1][A-1])/4;v<H1&&(P=H1)}o[n][A]=P}}return o},H.BLOCK_SIZE_POWER=3,H.BLOCK_SIZE=1<<H.BLOCK_SIZE_POWER,H.BLOCK_SIZE_MASK=H.BLOCK_SIZE-1,H.MINIMUM_DIMENSION=H.BLOCK_SIZE*5,H.MIN_DYNAMIC_RANGE=24,H})(f2),X3=s7;var J2;(function(V){V[V.AZTEC=0]="AZTEC",V[V.CODABAR=1]="CODABAR",V[V.CODE_39=2]="CODE_39",V[V.CODE_93=3]="CODE_93",V[V.CODE_128=4]="CODE_128",V[V.DATA_MATRIX=5]="DATA_MATRIX",V[V.EAN_8=6]="EAN_8",V[V.EAN_13=7]="EAN_13",V[V.ITF=8]="ITF",V[V.MAXICODE=9]="MAXICODE",V[V.PDF_417=10]="PDF_417",V[V.QR_CODE=11]="QR_CODE",V[V.RSS_14=12]="RSS_14",V[V.RSS_EXPANDED=13]="RSS_EXPANDED",V[V.UPC_A=14]="UPC_A",V[V.UPC_E=15]="UPC_E",V[V.UPC_EAN_EXTENSION=16]="UPC_EAN_EXTENSION",V[V.MICRO_QR_CODE=17]="MICRO_QR_CODE"})(J2||(J2={}));var O=J2;var u7=(function(){function V(H,C,L,r,M,e){L===void 0&&(L=C==null?0:8*C.length),e===void 0&&(e=_.currentTimeMillis()),this.text=H,this.rawBytes=C,this.numBits=L,this.resultPoints=r,this.format=M,this.timestamp=e,this.text=H,this.rawBytes=C,L==null?this.numBits=C==null?0:8*C.length:this.numBits=L,this.resultPoints=r,this.format=M,this.resultMetadata=null,e==null?this.timestamp=_.currentTimeMillis():this.timestamp=e}return V.prototype.getText=function(){return this.text},V.prototype.getRawBytes=function(){return this.rawBytes},V.prototype.getNumBits=function(){return this.numBits},V.prototype.getResultPoints=function(){return this.resultPoints},V.prototype.getBarcodeFormat=function(){return this.format},V.prototype.getResultMetadata=function(){return this.resultMetadata},V.prototype.putMetadata=function(H,C){this.resultMetadata===null&&(this.resultMetadata=new Map),this.resultMetadata.set(H,C)},V.prototype.putAllMetadata=function(H){H!==null&&(this.resultMetadata===null?this.resultMetadata=H:this.resultMetadata=new Map(H))},V.prototype.addResultPoints=function(H){var C=this.resultPoints;if(C===null)this.resultPoints=H;else if(H!==null&&H.length>0){var L=new Array(C.length+H.length);_.arraycopy(C,0,L,0,C.length),_.arraycopy(H,0,L,C.length,H.length),this.resultPoints=L}},V.prototype.getTimestamp=function(){return this.timestamp},V.prototype.toString=function(){return this.text},V})(),L1=u7;var C5;(function(V){V[V.OTHER=0]="OTHER",V[V.ORIENTATION=1]="ORIENTATION",V[V.BYTE_SEGMENTS=2]="BYTE_SEGMENTS",V[V.ERROR_CORRECTION_LEVEL=3]="ERROR_CORRECTION_LEVEL",V[V.ISSUE_NUMBER=4]="ISSUE_NUMBER",V[V.SUGGESTED_PRICE=5]="SUGGESTED_PRICE",V[V.POSSIBLE_COUNTRY=6]="POSSIBLE_COUNTRY",V[V.UPC_EAN_EXTENSION=7]="UPC_EAN_EXTENSION",V[V.PDF417_EXTRA_METADATA=8]="PDF417_EXTRA_METADATA",V[V.STRUCTURED_APPEND_SEQUENCE=9]="STRUCTURED_APPEND_SEQUENCE",V[V.STRUCTURED_APPEND_PARITY=10]="STRUCTURED_APPEND_PARITY",V[V.ERRORS_CORRECTED=11]="ERRORS_CORRECTED"})(C5||(C5={}));var J=C5;var c7=(function(){function V(){}return V.round=function(H){return isNaN(H)?0:H<=Number.MIN_SAFE_INTEGER?Number.MIN_SAFE_INTEGER:H>=Number.MAX_SAFE_INTEGER?Number.MAX_SAFE_INTEGER:H+(H<0?-.5:.5)|0},V.distance=function(H,C,L,r){var M=H-L,e=C-r;return Math.sqrt(M*M+e*e)},V.sum=function(H){for(var C=0,L=0,r=H.length;L!==r;L++){var M=H[L];C+=M}return C},V})(),Y3=c7;var Z7=(function(){function V(){}return V.floatToIntBits=function(H){return H},V.MAX_VALUE=Number.MAX_SAFE_INTEGER,V})(),H5=Z7;var S7=(function(){function V(H,C){this.x=H,this.y=C}return V.prototype.getX=function(){return this.x},V.prototype.getY=function(){return this.y},V.prototype.equals=function(H){if(H instanceof V){var C=H;return this.x===C.x&&this.y===C.y}return!1},V.prototype.hashCode=function(){return 31*H5.floatToIntBits(this.x)+H5.floatToIntBits(this.y)},V.prototype.toString=function(){return"("+this.x+","+this.y+")"},V.orderBestPatterns=function(H){var C=this.distance(H[0],H[1]),L=this.distance(H[1],H[2]),r=this.distance(H[0],H[2]),M,e,t;if(L>=C&&L>=r?(e=H[0],M=H[1],t=H[2]):r>=L&&r>=C?(e=H[1],M=H[0],t=H[2]):(e=H[2],M=H[0],t=H[1]),this.crossProductZ(M,e,t)<0){var i=M;M=t,t=i}H[0]=M,H[1]=e,H[2]=t},V.distance=function(H,C){return Y3.distance(H.x,H.y,C.x,C.y)},V.crossProductZ=function(H,C,L){var r=C.x,M=C.y;return(L.x-r)*(H.y-M)-(L.y-M)*(H.x-r)},V})(),R=S7;var h7=(function(){function V(){}return V.prototype.decode=function(H,C){try{return this.doDecode(H,C)}catch{var L=C&&C.get(E.TRY_HARDER)===!0;if(L&&H.isRotateSupported()){var r=H.rotateCounterClockwise(),M=this.doDecode(r,C),e=M.getResultMetadata(),t=270;e!==null&&e.get(J.ORIENTATION)===!0&&(t=t+e.get(J.ORIENTATION)%360),M.putMetadata(J.ORIENTATION,t);var i=M.getResultPoints();if(i!==null)for(var o=r.getHeight(),n=0;n<i.length;n++)i[n]=new R(o-i[n].getY()-1,i[n].getX());return M}else throw new S}},V.prototype.reset=function(){},V.prototype.doDecode=function(H,C){var L=H.getWidth(),r=H.getHeight(),M=new d1(L),e=C&&C.get(E.TRY_HARDER)===!0,t=Math.max(1,r>>(e?8:5)),i;e?i=r:i=25;for(var o=Math.trunc(r/2),n=0;n<i;n++){var a=Math.trunc((n+1)/2),A=(n&1)===0,d=o+t*(A?a:-a);if(d<0||d>=r)break;try{M=H.getBlackRow(d,M)}catch{continue}for(var p=function(g){if(g===1&&(M.reverse(),C&&C.get(E.NEED_RESULT_POINT_CALLBACK)===!0)){var c=new Map;C.forEach(function(H1,p1){return c.set(p1,H1)}),c.delete(E.NEED_RESULT_POINT_CALLBACK),C=c}try{var s=v.decodeRow(d,M,C);if(g===1){s.putMetadata(J.ORIENTATION,180);var P=s.getResultPoints();P!==null&&(P[0]=new R(L-P[0].getX()-1,P[0].getY()),P[1]=new R(L-P[1].getX()-1,P[1].getY()))}return{value:s}}catch{}},v=this,x=0;x<2;x++){var h=p(x);if(typeof h=="object")return h.value}}throw new S},V.recordPattern=function(H,C,L){for(var r=L.length,M=0;M<r;M++)L[M]=0;var e=H.getSize();if(C>=e)throw new S;for(var t=!H.get(C),i=0,o=C;o<e;){if(H.get(o)!==t)L[i]++;else{if(++i===r)break;L[i]=1,t=!t}o++}if(!(i===r||i===r-1&&o===e))throw new S},V.recordPatternInReverse=function(H,C,L){for(var r=L.length,M=H.get(C);C>0&&r>=0;)H.get(--C)!==M&&(r--,M=!M);if(r>=0)throw new S;V.recordPattern(H,C+1,L)},V.patternMatchVariance=function(H,C,L){for(var r=H.length,M=0,e=0,t=0;t<r;t++)M+=H[t],e+=C[t];if(M<e)return Number.POSITIVE_INFINITY;var i=M/e;L*=i;for(var o=0,n=0;n<r;n++){var a=H[n],A=C[n]*i,d=a>A?a-A:A-a;if(d>L)return Number.POSITIVE_INFINITY;o+=d}return o/M},V})(),N1=h7;var f7=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),g7=function(V,H){var C=typeof Symbol=="function"&&V[Symbol.iterator];if(!C)return V;var L=C.call(V),r,M=[],e;try{for(;(H===void 0||H-- >0)&&!(r=L.next()).done;)M.push(r.value)}catch(t){e={error:t}}finally{try{r&&!r.done&&(C=L.return)&&C.call(L)}finally{if(e)throw e.error}}return M},O7=function(V,H,C){if(C||arguments.length===2)for(var L=0,r=H.length,M;L<r;L++)(M||!(L in H))&&(M||(M=Array.prototype.slice.call(H,0,L)),M[L]=H[L]);return V.concat(M||Array.prototype.slice.call(H))},k7=(function(V){f7(H,V);function H(){var C=V.apply(this,O7([],g7(arguments),!1))||this;return C.decodeRowStringBuffer="",C}return H.findStartGuardPattern=function(C){for(var L=!1,r,M=0,e=Int32Array.from([0,0,0]);!L;){e=Int32Array.from([0,0,0]),r=H.findGuardPattern(C,M,!1,this.START_END_PATTERN,e);var t=r[0];M=r[1];var i=t-(M-t);i>=0&&(L=C.isRange(i,t,!1))}return r},H.checkChecksum=function(C){return H.checkStandardUPCEANChecksum(C)},H.checkStandardUPCEANChecksum=function(C){var L=C.length;if(L===0)return!1;var r=parseInt(C.charAt(L-1),10);return H.getStandardUPCEANChecksum(C.substring(0,L-1))===r},H.getStandardUPCEANChecksum=function(C){for(var L=C.length,r=0,M=L-1;M>=0;M-=2){var e=C.charAt(M).charCodeAt(0)-48;if(e<0||e>9)throw new X;r+=e}r*=3;for(var M=L-2;M>=0;M-=2){var e=C.charAt(M).charCodeAt(0)-48;if(e<0||e>9)throw new X;r+=e}return(1e3-r)%10},H.decodeEnd=function(C,L){return H.findGuardPattern(C,L,!1,H.START_END_PATTERN,new Int32Array(H.START_END_PATTERN.length).fill(0))},H.findGuardPatternWithoutCounters=function(C,L,r,M){return this.findGuardPattern(C,L,r,M,new Int32Array(M.length))},H.findGuardPattern=function(C,L,r,M,e){var t=C.getSize();L=r?C.getNextUnset(L):C.getNextSet(L);for(var i=0,o=L,n=M.length,a=r,A=L;A<t;A++)if(C.get(A)!==a)e[i]++;else{if(i===n-1){if(N1.patternMatchVariance(e,M,H.MAX_INDIVIDUAL_VARIANCE)<H.MAX_AVG_VARIANCE)return Int32Array.from([o,A]);o+=e[0]+e[1];for(var d=e.slice(2,e.length),p=0;p<i-1;p++)e[p]=d[p];e[i-1]=0,e[i]=0,i--}else i++;e[i]=1,a=!a}throw new S},H.decodeDigit=function(C,L,r,M){this.recordPattern(C,r,L);for(var e=this.MAX_AVG_VARIANCE,t=-1,i=M.length,o=0;o<i;o++){var n=M[o],a=N1.patternMatchVariance(L,n,H.MAX_INDIVIDUAL_VARIANCE);a<e&&(e=a,t=o)}if(t>=0)return t;throw new S},H.MAX_AVG_VARIANCE=.48,H.MAX_INDIVIDUAL_VARIANCE=.7,H.START_END_PATTERN=Int32Array.from([1,1,1]),H.MIDDLE_PATTERN=Int32Array.from([1,1,1,1,1]),H.END_PATTERN=Int32Array.from([1,1,1,1,1,1]),H.L_PATTERNS=[Int32Array.from([3,2,1,1]),Int32Array.from([2,2,2,1]),Int32Array.from([2,1,2,2]),Int32Array.from([1,4,1,1]),Int32Array.from([1,1,3,2]),Int32Array.from([1,2,3,1]),Int32Array.from([1,1,1,4]),Int32Array.from([1,3,1,2]),Int32Array.from([1,2,1,3]),Int32Array.from([3,1,1,2])],H})(N1),r1=k7;var y7=function(V){var H=typeof Symbol=="function"&&Symbol.iterator,C=H&&V[H],L=0;if(C)return C.call(V);if(V&&typeof V.length=="number")return{next:function(){return V&&L>=V.length&&(V=void 0),{value:V&&V[L++],done:!V}}};throw new TypeError(H?"Object is not iterable.":"Symbol.iterator is not defined.")},w7=(function(){function V(){this.CHECK_DIGIT_ENCODINGS=[24,20,18,17,12,6,3,10,9,5],this.decodeMiddleCounters=Int32Array.from([0,0,0,0]),this.decodeRowStringBuffer=""}return V.prototype.decodeRow=function(H,C,L){var r=this.decodeRowStringBuffer,M=this.decodeMiddle(C,L,r),e=r.toString(),t=V.parseExtensionString(e),i=[new R((L[0]+L[1])/2,H),new R(M,H)],o=new L1(e,null,0,i,O.UPC_EAN_EXTENSION,new Date().getTime());return t!=null&&o.putAllMetadata(t),o},V.prototype.decodeMiddle=function(H,C,L){var r,M,e=this.decodeMiddleCounters;e[0]=0,e[1]=0,e[2]=0,e[3]=0;for(var t=H.getSize(),i=C[1],o=0,n=0;n<5&&i<t;n++){var a=r1.decodeDigit(H,e,i,r1.L_AND_G_PATTERNS);L+=String.fromCharCode(48+a%10);try{for(var A=(r=void 0,y7(e)),d=A.next();!d.done;d=A.next()){var p=d.value;i+=p}}catch(x){r={error:x}}finally{try{d&&!d.done&&(M=A.return)&&M.call(A)}finally{if(r)throw r.error}}a>=10&&(o|=1<<4-n),n!==4&&(i=H.getNextSet(i),i=H.getNextUnset(i))}if(L.length!==5)throw new S;var v=this.determineCheckDigit(o);if(V.extensionChecksum(L.toString())!==v)throw new S;return i},V.extensionChecksum=function(H){for(var C=H.length,L=0,r=C-2;r>=0;r-=2)L+=H.charAt(r).charCodeAt(0)-48;L*=3;for(var r=C-1;r>=0;r-=2)L+=H.charAt(r).charCodeAt(0)-48;return L*=3,L%10},V.prototype.determineCheckDigit=function(H){for(var C=0;C<10;C++)if(H===this.CHECK_DIGIT_ENCODINGS[C])return C;throw new S},V.parseExtensionString=function(H){if(H.length!==5)return null;var C=V.parseExtension5String(H);return C==null?null:new Map([[J.SUGGESTED_PRICE,C]])},V.parseExtension5String=function(H){var C;switch(H.charAt(0)){case"0":C="\xA3";break;case"5":C="$";break;case"9":switch(H){case"90000":return null;case"99991":return"0.00";case"99990":return"Used"}C="";break;default:C="";break}var L=parseInt(H.substring(1)),r=(L/100).toString(),M=L%100,e=M<10?"0"+M:M.toString();return C+r+"."+e},V})(),J3=w7;var b7=function(V){var H=typeof Symbol=="function"&&Symbol.iterator,C=H&&V[H],L=0;if(C)return C.call(V);if(V&&typeof V.length=="number")return{next:function(){return V&&L>=V.length&&(V=void 0),{value:V&&V[L++],done:!V}}};throw new TypeError(H?"Object is not iterable.":"Symbol.iterator is not defined.")},P7=(function(){function V(){this.decodeMiddleCounters=Int32Array.from([0,0,0,0]),this.decodeRowStringBuffer=""}return V.prototype.decodeRow=function(H,C,L){var r=this.decodeRowStringBuffer,M=this.decodeMiddle(C,L,r),e=r.toString(),t=V.parseExtensionString(e),i=[new R((L[0]+L[1])/2,H),new R(M,H)],o=new L1(e,null,0,i,O.UPC_EAN_EXTENSION,new Date().getTime());return t!=null&&o.putAllMetadata(t),o},V.prototype.decodeMiddle=function(H,C,L){var r,M,e=this.decodeMiddleCounters;e[0]=0,e[1]=0,e[2]=0,e[3]=0;for(var t=H.getSize(),i=C[1],o=0,n=0;n<2&&i<t;n++){var a=r1.decodeDigit(H,e,i,r1.L_AND_G_PATTERNS);L+=String.fromCharCode(48+a%10);try{for(var A=(r=void 0,b7(e)),d=A.next();!d.done;d=A.next()){var p=d.value;i+=p}}catch(v){r={error:v}}finally{try{d&&!d.done&&(M=A.return)&&M.call(A)}finally{if(r)throw r.error}}a>=10&&(o|=1<<1-n),n!==1&&(i=H.getNextSet(i),i=H.getNextUnset(i))}if(L.length!==2)throw new S;if(parseInt(L.toString())%4!==o)throw new S;return i},V.parseExtensionString=function(H){return H.length!==2?null:new Map([[J.ISSUE_NUMBER,parseInt(H)]])},V})(),C0=P7;var B7=(function(){function V(){}return V.decodeRow=function(H,C,L){var r=r1.findGuardPattern(C,L,!1,this.EXTENSION_START_PATTERN,new Int32Array(this.EXTENSION_START_PATTERN.length).fill(0));try{var M=new J3;return M.decodeRow(H,C,r)}catch{var e=new C0;return e.decodeRow(H,C,r)}},V.EXTENSION_START_PATTERN=Int32Array.from([1,1,2]),V})(),H0=B7;var T7=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),E7=(function(V){T7(H,V);function H(){return V!==null&&V.apply(this,arguments)||this}return H.getChecksumInstance=function(){return new H},H.kind="ChecksumException",H})(Q),V0=E7;var R7=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),F7=(function(V){R7(H,V);function H(){var C=V.call(this)||this;C.decodeRowStringBuffer="",H.L_AND_G_PATTERNS=H.L_PATTERNS.map(function(t){return Int32Array.from(t)});for(var L=10;L<20;L++){for(var r=H.L_PATTERNS[L-10],M=new Int32Array(r.length),e=0;e<r.length;e++)M[e]=r[r.length-e-1];H.L_AND_G_PATTERNS[L]=M}return C}return H.prototype.decodeRow=function(C,L,r){var M=H.findStartGuardPattern(L),e=r==null?null:r.get(E.NEED_RESULT_POINT_CALLBACK);if(e!=null){var t=new R((M[0]+M[1])/2,C);e.foundPossibleResultPoint(t)}var i=this.decodeMiddle(L,M,this.decodeRowStringBuffer),o=i.rowOffset,n=i.resultString;if(e!=null){var a=new R(o,C);e.foundPossibleResultPoint(a)}var A=H.decodeEnd(L,o);if(e!=null){var d=new R((A[0]+A[1])/2,C);e.foundPossibleResultPoint(d)}var p=A[1],v=p+(p-A[0]);if(v>=L.getSize()||!L.isRange(p,v,!1))throw new S;var x=n.toString();if(x.length<8)throw new X;if(!H.checkChecksum(x))throw new V0;var h=(M[1]+M[0])/2,g=(A[1]+A[0])/2,c=this.getBarcodeFormat(),s=[new R(h,C),new R(g,C)],P=new L1(x,null,0,s,c,new Date().getTime()),H1=0;try{var p1=H0.decodeRow(C,L,A[1]);P.putMetadata(J.UPC_EAN_EXTENSION,p1.getText()),P.putAllMetadata(p1.getResultMetadata()),P.addResultPoints(p1.getResultPoints()),H1=p1.getText().length}catch{}var n5=r==null?null:r.get(E.ALLOWED_EAN_EXTENSIONS);if(n5!=null){var d5=!1;for(var m0 in n5)if(H1.toString()===m0){d5=!0;break}if(!d5)throw new S}return c===O.EAN_13||O.UPC_A,P},H.checkChecksum=function(C){return H.checkStandardUPCEANChecksum(C)},H.checkStandardUPCEANChecksum=function(C){var L=C.length;if(L===0)return!1;var r=parseInt(C.charAt(L-1),10);return H.getStandardUPCEANChecksum(C.substring(0,L-1))===r},H.getStandardUPCEANChecksum=function(C){for(var L=C.length,r=0,M=L-1;M>=0;M-=2){var e=C.charAt(M).charCodeAt(0)-48;if(e<0||e>9)throw new X;r+=e}r*=3;for(var M=L-2;M>=0;M-=2){var e=C.charAt(M).charCodeAt(0)-48;if(e<0||e>9)throw new X;r+=e}return(1e3-r)%10},H.decodeEnd=function(C,L){return H.findGuardPattern(C,L,!1,H.START_END_PATTERN,new Int32Array(H.START_END_PATTERN.length).fill(0))},H})(r1),y=F7;var _7=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),L0=function(V){var H=typeof Symbol=="function"&&Symbol.iterator,C=H&&V[H],L=0;if(C)return C.call(V);if(V&&typeof V.length=="number")return{next:function(){return V&&L>=V.length&&(V=void 0),{value:V&&V[L++],done:!V}}};throw new TypeError(H?"Object is not iterable.":"Symbol.iterator is not defined.")},D7=(function(V){_7(H,V);function H(){var C=V.call(this)||this;return C.decodeMiddleCounters=Int32Array.from([0,0,0,0]),C}return H.prototype.decodeMiddle=function(C,L,r){var M,e,t,i,o=this.decodeMiddleCounters;o[0]=0,o[1]=0,o[2]=0,o[3]=0;for(var n=C.getSize(),a=L[1],A=0,d=0;d<6&&a<n;d++){var p=y.decodeDigit(C,o,a,y.L_AND_G_PATTERNS);r+=String.fromCharCode(48+p%10);try{for(var v=(M=void 0,L0(o)),x=v.next();!x.done;x=v.next()){var h=x.value;a+=h}}catch(P){M={error:P}}finally{try{x&&!x.done&&(e=v.return)&&e.call(v)}finally{if(M)throw M.error}}p>=10&&(A|=1<<5-d)}r=H.determineFirstDigit(r,A);var g=y.findGuardPattern(C,a,!0,y.MIDDLE_PATTERN,new Int32Array(y.MIDDLE_PATTERN.length).fill(0));a=g[1];for(var d=0;d<6&&a<n;d++){var p=y.decodeDigit(C,o,a,y.L_PATTERNS);r+=String.fromCharCode(48+p);try{for(var c=(t=void 0,L0(o)),s=c.next();!s.done;s=c.next()){var h=s.value;a+=h}}catch(p1){t={error:p1}}finally{try{s&&!s.done&&(i=c.return)&&i.call(c)}finally{if(t)throw t.error}}}return{rowOffset:a,resultString:r}},H.prototype.getBarcodeFormat=function(){return O.EAN_13},H.determineFirstDigit=function(C,L){for(var r=0;r<10;r++)if(L===this.FIRST_DIGIT_ENCODINGS[r])return C=String.fromCharCode(48+r)+C,C;throw new S},H.FIRST_DIGIT_ENCODINGS=[0,11,13,14,19,25,28,21,22,26],H})(y),V2=D7;var I7=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),r0=function(V){var H=typeof Symbol=="function"&&Symbol.iterator,C=H&&V[H],L=0;if(C)return C.call(V);if(V&&typeof V.length=="number")return{next:function(){return V&&L>=V.length&&(V=void 0),{value:V&&V[L++],done:!V}}};throw new TypeError(H?"Object is not iterable.":"Symbol.iterator is not defined.")},N7=(function(V){I7(H,V);function H(){var C=V.call(this)||this;return C.decodeMiddleCounters=Int32Array.from([0,0,0,0]),C}return H.prototype.decodeMiddle=function(C,L,r){var M,e,t,i,o=this.decodeMiddleCounters;o[0]=0,o[1]=0,o[2]=0,o[3]=0;for(var n=C.getSize(),a=L[1],A=0;A<4&&a<n;A++){var d=y.decodeDigit(C,o,a,y.L_PATTERNS);r+=String.fromCharCode(48+d);try{for(var p=(M=void 0,r0(o)),v=p.next();!v.done;v=p.next()){var x=v.value;a+=x}}catch(s){M={error:s}}finally{try{v&&!v.done&&(e=p.return)&&e.call(p)}finally{if(M)throw M.error}}}var h=y.findGuardPattern(C,a,!0,y.MIDDLE_PATTERN,new Int32Array(y.MIDDLE_PATTERN.length).fill(0));a=h[1];for(var A=0;A<4&&a<n;A++){var d=y.decodeDigit(C,o,a,y.L_PATTERNS);r+=String.fromCharCode(48+d);try{for(var g=(t=void 0,r0(o)),c=g.next();!c.done;c=g.next()){var x=c.value;a+=x}}catch(H1){t={error:H1}}finally{try{c&&!c.done&&(i=g.return)&&i.call(g)}finally{if(t)throw t.error}}}return{rowOffset:a,resultString:r}},H.prototype.getBarcodeFormat=function(){return O.EAN_8},H})(y),V5=N7;var $7=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),U7=function(V,H){var C=typeof Symbol=="function"&&V[Symbol.iterator];if(!C)return V;var L=C.call(V),r,M=[],e;try{for(;(H===void 0||H-- >0)&&!(r=L.next()).done;)M.push(r.value)}catch(t){e={error:t}}finally{try{r&&!r.done&&(C=L.return)&&C.call(L)}finally{if(e)throw e.error}}return M},W7=function(V,H,C){if(C||arguments.length===2)for(var L=0,r=H.length,M;L<r;L++)(M||!(L in H))&&(M||(M=Array.prototype.slice.call(H,0,L)),M[L]=H[L]);return V.concat(M||Array.prototype.slice.call(H))},G7=(function(V){$7(H,V);function H(){var C=V.apply(this,W7([],U7(arguments),!1))||this;return C.ean13Reader=new V2,C}return H.prototype.getBarcodeFormat=function(){return O.UPC_A},H.prototype.decode=function(C,L){return this.maybeReturnResult(this.ean13Reader.decode(C))},H.prototype.decodeRow=function(C,L,r){return this.maybeReturnResult(this.ean13Reader.decodeRow(C,L,r))},H.prototype.decodeMiddle=function(C,L,r){return this.ean13Reader.decodeMiddle(C,L,r)},H.prototype.maybeReturnResult=function(C){var L=C.getText();if(L.charAt(0)==="0"){var r=new L1(L.substring(1),null,null,C.getResultPoints(),O.UPC_A);return C.getResultMetadata()!=null&&r.putAllMetadata(C.getResultMetadata()),r}else throw new S},H.prototype.reset=function(){this.ean13Reader.reset()},H})(y),L5=G7;var z7=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),Q7=function(V){var H=typeof Symbol=="function"&&Symbol.iterator,C=H&&V[H],L=0;if(C)return C.call(V);if(V&&typeof V.length=="number")return{next:function(){return V&&L>=V.length&&(V=void 0),{value:V&&V[L++],done:!V}}};throw new TypeError(H?"Object is not iterable.":"Symbol.iterator is not defined.")},q7=(function(V){z7(H,V);function H(){var C=V.call(this)||this;return C.decodeMiddleCounters=new Int32Array(4),C}return H.prototype.decodeMiddle=function(C,L,r){var M,e,t=this.decodeMiddleCounters.map(function(x){return x});t[0]=0,t[1]=0,t[2]=0,t[3]=0;for(var i=C.getSize(),o=L[1],n=0,a=0;a<6&&o<i;a++){var A=H.decodeDigit(C,t,o,H.L_AND_G_PATTERNS);r+=String.fromCharCode(48+A%10);try{for(var d=(M=void 0,Q7(t)),p=d.next();!p.done;p=d.next()){var v=p.value;o+=v}}catch(x){M={error:x}}finally{try{p&&!p.done&&(e=d.return)&&e.call(d)}finally{if(M)throw M.error}}A>=10&&(n|=1<<5-a)}return H.determineNumSysAndCheckDigit(new w1(r),n),o},H.prototype.decodeEnd=function(C,L){return H.findGuardPatternWithoutCounters(C,L,!0,H.MIDDLE_END_PATTERN)},H.prototype.checkChecksum=function(C){return y.checkChecksum(H.convertUPCEtoUPCA(C))},H.determineNumSysAndCheckDigit=function(C,L){for(var r=0;r<=1;r++)for(var M=0;M<10;M++)if(L===this.NUMSYS_AND_CHECK_DIGIT_PATTERNS[r][M]){C.insert(0,"0"+r),C.append("0"+M);return}throw S.getNotFoundInstance()},H.prototype.getBarcodeFormat=function(){return O.UPC_E},H.convertUPCEtoUPCA=function(C){var L=C.slice(1,7).split("").map(function(e){return e.charCodeAt(0)}),r=new w1;r.append(C.charAt(0));var M=L[5];switch(M){case 0:case 1:case 2:r.appendChars(L,0,2),r.append(M),r.append("0000"),r.appendChars(L,2,3);break;case 3:r.appendChars(L,0,3),r.append("00000"),r.appendChars(L,3,2);break;case 4:r.appendChars(L,0,4),r.append("00000"),r.append(L[4]);break;default:r.appendChars(L,0,5),r.append("0000"),r.append(M);break}return C.length>=8&&r.append(C.charAt(7)),r.toString()},H.MIDDLE_END_PATTERN=Int32Array.from([1,1,1,1,1,1]),H.NUMSYS_AND_CHECK_DIGIT_PATTERNS=[Int32Array.from([56,52,50,49,44,38,35,42,41,37]),Int32Array.from([7,11,13,14,19,25,28,21,22,1])],H})(y),r5=q7;var j7=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),M0=function(V){var H=typeof Symbol=="function"&&Symbol.iterator,C=H&&V[H],L=0;if(C)return C.call(V);if(V&&typeof V.length=="number")return{next:function(){return V&&L>=V.length&&(V=void 0),{value:V&&V[L++],done:!V}}};throw new TypeError(H?"Object is not iterable.":"Symbol.iterator is not defined.")},K7=(function(V){j7(H,V);function H(C){var L=V.call(this)||this,r=C==null?null:C.get(E.POSSIBLE_FORMATS),M=[];return r!=null&&(r.indexOf(O.EAN_13)>-1&&M.push(new V2),r.indexOf(O.UPC_A)>-1&&M.push(new L5),r.indexOf(O.EAN_8)>-1&&M.push(new V5),r.indexOf(O.UPC_E)>-1&&M.push(new r5)),M.length===0&&(M.push(new V2),M.push(new L5),M.push(new V5),M.push(new r5)),L.readers=M,L}return H.prototype.decodeRow=function(C,L,r){var M,e;try{for(var t=M0(this.readers),i=t.next();!i.done;i=t.next()){var o=i.value;try{var n=o.decodeRow(C,L,r),a=n.getBarcodeFormat()===O.EAN_13&&n.getText().charAt(0)==="0",A=r==null?null:r.get(E.POSSIBLE_FORMATS),d=A==null||A.includes(O.UPC_A);if(a&&d){var p=n.getRawBytes(),v=new L1(n.getText().substring(1),p,p?p.length:null,n.getResultPoints(),O.UPC_A);return v.putAllMetadata(n.getResultMetadata()),v}return n}catch{}}}catch(x){M={error:x}}finally{try{i&&!i.done&&(e=t.return)&&e.call(t)}finally{if(M)throw M.error}}throw new S},H.prototype.reset=function(){var C,L;try{for(var r=M0(this.readers),M=r.next();!M.done;M=r.next()){var e=M.value;e.reset()}}catch(t){C={error:t}}finally{try{M&&!M.done&&(L=r.return)&&L.call(r)}finally{if(C)throw C.error}}},H})(N1),e0=K7;var X7=(function(){function V(H,C){this.width=H,this.height=C}return V.prototype.getWidth=function(){return this.width},V.prototype.getHeight=function(){return this.height},V.prototype.isCropSupported=function(){return!1},V.prototype.crop=function(H,C,L,r){throw new I1("This luminance source does not support cropping.")},V.prototype.isRotateSupported=function(){return!1},V.prototype.rotateCounterClockwise=function(){throw new I1("This luminance source does not support rotation by 90 degrees.")},V.prototype.rotateCounterClockwise45=function(){throw new I1("This luminance source does not support rotation by 45 degrees.")},V.prototype.toString=function(){for(var H=new Uint8ClampedArray(this.width),C=new w1,L=0;L<this.height;L++){for(var r=this.getRow(L,H),M=0;M<this.width;M++){var e=r[M]&255,t=void 0;e<64?t="#":e<128?t="+":e<192?t=".":t=" ",C.append(t)}C.append(`
+`)}return C.toString()},V})(),g2=X7;var Y7=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),J7=(function(V){Y7(H,V);function H(C){var L=V.call(this,C.getWidth(),C.getHeight())||this;return L.delegate=C,L}return H.prototype.getRow=function(C,L){for(var r=this.delegate.getRow(C,L),M=this.getWidth(),e=0;e<M;e++)r[e]=255-(r[e]&255);return r},H.prototype.getMatrix=function(){for(var C=this.delegate.getMatrix(),L=this.getWidth()*this.getHeight(),r=new Uint8ClampedArray(L),M=0;M<L;M++)r[M]=255-(C[M]&255);return r},H.prototype.isCropSupported=function(){return this.delegate.isCropSupported()},H.prototype.crop=function(C,L,r,M){return new H(this.delegate.crop(C,L,r,M))},H.prototype.isRotateSupported=function(){return this.delegate.isRotateSupported()},H.prototype.invert=function(){return this.delegate},H.prototype.rotateCounterClockwise=function(){return new H(this.delegate.rotateCounterClockwise())},H.prototype.rotateCounterClockwise45=function(){return new H(this.delegate.rotateCounterClockwise45())},H})(g2),t0=J7;var C9=(function(){var V=function(H,C){return V=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(L,r){L.__proto__=r}||function(L,r){for(var M in r)Object.prototype.hasOwnProperty.call(r,M)&&(L[M]=r[M])},V(H,C)};return function(H,C){if(typeof C!="function"&&C!==null)throw new TypeError("Class extends value "+String(C)+" is not a constructor or null");V(H,C);function L(){this.constructor=H}H.prototype=C===null?Object.create(C):(L.prototype=C.prototype,new L)}})(),H9=(function(V){C9(H,V);function H(C,L,r,M,e,t,i){var o=V.call(this,L,r)||this;if(o.dataWidth=M,o.dataHeight=e,o.left=t,o.top=i,C.BYTES_PER_ELEMENT===4){for(var n=L*r,a=new Uint8ClampedArray(n),A=0;A<n;A++){var d=C[A],p=d>>16&255,v=d>>7&510,x=d&255;a[A]=(p+v+x)/4&255}o.luminances=a}else o.luminances=C;if(M===void 0&&(o.dataWidth=L),e===void 0&&(o.dataHeight=r),t===void 0&&(o.left=0),i===void 0&&(o.top=0),o.left+L>o.dataWidth||o.top+r>o.dataHeight)throw new w("Crop rectangle does not fit within image data.");return o}return H.prototype.getRow=function(C,L){if(C<0||C>=this.getHeight())throw new w("Requested row is outside the image: "+C);var r=this.getWidth();(L==null||L.length<r)&&(L=new Uint8ClampedArray(r));var M=(C+this.top)*this.dataWidth+this.left;return _.arraycopy(this.luminances,M,L,0,r),L},H.prototype.getMatrix=function(){var C=this.getWidth(),L=this.getHeight();if(C===this.dataWidth&&L===this.dataHeight)return this.luminances;var r=C*L,M=new Uint8ClampedArray(r),e=this.top*this.dataWidth+this.left;if(C===this.dataWidth)return _.arraycopy(this.luminances,e,M,0,r),M;for(var t=0;t<L;t++){var i=t*C;_.arraycopy(this.luminances,e,M,i,C),e+=this.dataWidth}return M},H.prototype.isCropSupported=function(){return!0},H.prototype.crop=function(C,L,r,M){return new H(this.luminances,r,M,this.dataWidth,this.dataHeight,this.left+C,this.top+L)},H.prototype.invert=function(){return new t0(this)},H})(g2),i0=H9;var o0=new Map,V9=new Map([[E.TRY_HARDER,!0]]),L9=new e0(o0),M5=0,a0=(V,H,C)=>{let L=new i0(V,H,C);M5++;let r=M5%2?new f2(L):new X3(L);try{return L9.decode(new Q3(r),M5%4===0?V9:o0).getText()}catch{return null}};var r9=["ean_13","ean_8","upc_a","upc_e"],e5=V=>{if(!/^\d{6,14}$/.test(V))return!1;if(![8,12,13,14].includes(V.length))return!0;let H=V.split("").map(Number),C=H.pop();return(10-H.reverse().reduce((r,M,e)=>r+M*(e%2===0?3:1),0)%10)%10===C},A0,M9=()=>{let V=window.BarcodeDetector;return V?V.getSupportedFormats().then(H=>{let C=r9.filter(r=>H.includes(r));if(!C.includes("ean_13"))return null;let L=new V({formats:C});return{detect:async r=>{let M=await L.detect(r);return M.length?M[0].rawValue:null}}}).catch(()=>null):Promise.resolve(null)},e9=()=>{let V=document.createElement("canvas"),H=V.getContext("2d",{willReadFrequently:!0});return{detect:async C=>{let L=C.videoWidth,r=C.videoHeight;if(!L||!r)return null;let M=L*.9,e=r*.5,t=Math.min(1,720/M),i=Math.round(M*t),o=Math.round(e*t);V.width=i,V.height=o,H.drawImage(C,(L-M)/2,(r-e)/2,M,e,0,0,i,o);let{data:n}=H.getImageData(0,0,i,o),a=new Uint8ClampedArray(i*o);for(let A=0,d=0;d<a.length;A+=4,d++)a[d]=n[A]*77+n[A+1]*150+n[A+2]*29>>8;return a0(a,i,o)}}},s1=class extends B{constructor(){super(...arguments);this.active=!1;this.camera="starting";this.run=0;this.onVisibility=()=>{document.hidden?this.stop():this.active&&this.start()}}connectedCallback(){super.connectedCallback(),document.addEventListener("visibilitychange",this.onVisibility)}disconnectedCallback(){super.disconnectedCallback(),document.removeEventListener("visibilitychange",this.onVisibility),this.stop()}updated(C){C.has("active")&&(this.active?this.start():this.stop())}async start(){this.stop();let C=++this.run;if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){this.camera="insecure";return}this.camera="starting";try{let e=await navigator.mediaDevices.getUserMedia({audio:!1,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}});if(C!==this.run){e.getTracks().forEach(t=>t.stop());return}this.stream=e}catch(e){let t=e?.name;this.camera=t==="NotAllowedError"||t==="SecurityError"?"denied":t==="NotFoundError"||t==="OverconstrainedError"?"nocamera":"error";return}this.camera="scanning",await this.updateComplete;let L=this.video;L.srcObject=this.stream;try{await L.play()}catch{}let r=this.stream.getVideoTracks()[0],M=r.getCapabilities?.()??{};this.torch=M.torch?!1:void 0,r.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(()=>{}),A0??=M9(),this.detector=await A0??e9(),C===this.run&&this.loop(C)}stop(){this.run++,window.clearTimeout(this.timer),this.stream?.getTracks().forEach(C=>C.stop()),this.stream=void 0,this.video&&(this.video.srcObject=null)}loop(C){this.timer=window.setTimeout(async()=>{if(C!==this.run)return;let L=this.video;if(L&&L.readyState>=2&&this.detector)try{let r=await this.detector.detect(L);C===this.run&&r&&this.found(r)}catch{}else L?.paused&&L.play().catch(()=>{});C===this.run&&this.loop(C)},120)}found(C){if(!e5(C))return;let L=Date.now();if(this.last&&this.last.code===C&&L-this.last.at<3e3){this.last.at=L;return}this.last={code:C,at:L},j("success"),navigator.vibrate?.(30),k1(this,"barcode",{value:C})}async toggleTorch(){let C=this.stream?.getVideoTracks()[0];if(!C||this.torch===void 0)return;let L=!this.torch;try{await C.applyConstraints({advanced:[{torch:L}]}),this.torch=L}catch{this.torch=void 0}}renderProblem(){let C={insecure:[L3,"The camera needs a secure connection","Browsers only allow the camera on https:// addresses. Open Home Assistant through its https address, for example through Home Assistant Cloud, to scan here. You can type the barcode instead.",!1],denied:[l2,"Camera access is off","Allow the camera for Home Assistant in your browser or phone settings, then try again.",!0],nocamera:[l2,"No camera found","Type the barcode instead.",!1],error:[l2,"The camera didn't start","Another app may be using it. Close it, then try again.",!0]},[L,r,M,e]=C[this.camera];return m`<div class="problem" role="alert">
+      ${f(L)}
+      <p class="title">${r}</p>
+      <p class="text">${M}</p>
+      ${e?m`<button type="button" class="btn neutral" @click=${()=>this.start()}>Try again</button>`:l}
+    </div>`}render(){let C=this.camera==="scanning"||this.camera==="starting";return m`<div class="frame ${C?"live":""}">
+      ${C?m`<video playsinline muted autoplay aria-hidden="true"></video>
+            <div class="guide" aria-hidden="true"></div>
+            ${this.torch!==void 0?m`<button
+                  type="button"
+                  class="torch"
+                  aria-pressed=${this.torch?"true":"false"}
+                  aria-label="Torch"
+                  @click=${this.toggleTorch}
+                >
+                  ${f(this.torch?j5:K5)}
+                </button>`:l}
+            <p class="hint">
+              ${this.camera==="starting"?"Starting the camera\u2026":"Hold the barcode inside the frame"}
+            </p>`:this.renderProblem()}
+    </div>`}};s1.styles=[G,z,b`
+      :host {
+        display: block;
+      }
+      .frame {
+        position: relative;
+        aspect-ratio: 4 / 3;
+        border-radius: var(--kc-radius-xl);
+        overflow: hidden;
+        background: var(--kc-fill);
+        isolation: isolate;
+      }
+      .frame.live {
+        background: #000;
+      }
+      video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .guide {
+        position: absolute;
+        left: 8%;
+        right: 8%;
+        top: 28%;
+        bottom: 28%;
+        border-radius: var(--kc-radius-l);
+        box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35);
+        outline: 2px solid rgba(255, 255, 255, 0.9);
+        pointer-events: none;
+      }
+      .hint {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: var(--kc-space-3);
+        margin: 0;
+        text-align: center;
+        color: #fff;
+        font-size: var(--kc-font-m);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+        pointer-events: none;
+      }
+      .torch {
+        position: absolute;
+        top: var(--kc-space-2);
+        right: var(--kc-space-2);
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border: none;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.45);
+        color: #fff;
+        cursor: pointer;
+        touch-action: manipulation;
+        transition: transform var(--kc-duration-press) var(--kc-ease-out);
+      }
+      .torch:active {
+        transform: scale(0.95);
+      }
+      .torch[aria-pressed="true"] {
+        background: #fff;
+        color: #000;
+      }
+      .problem {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: var(--kc-space-2);
+        padding: var(--kc-space-5);
+        text-align: center;
+        color: var(--kc-text-2);
+        --mdc-icon-size: 32px;
+      }
+      .problem .title {
+        margin: var(--kc-space-1) 0 0;
+        color: var(--kc-text);
+        font-size: var(--kc-font-l);
+        font-weight: var(--kc-weight-medium);
+        text-wrap: balance;
+      }
+      .problem .text {
+        margin: 0 0 var(--kc-space-2);
+        font-size: var(--kc-font-m);
+        line-height: 1.45;
+        max-width: 36ch;
+        text-wrap: pretty;
+      }
+    `],u([F({type:Boolean})],s1.prototype,"active",2),u([k()],s1.prototype,"camera",2),u([k()],s1.prototype,"torch",2),u([q("video")],s1.prototype,"video",2);I("kc-scanner",s1);var n0=(V,H,C,L)=>{let r=Object.prototype.hasOwnProperty.call(V,"receiveMessage"),M=V.receiveMessage,e=!0,t=()=>{e&&(e=!1,r?V.receiveMessage=M:delete V.receiveMessage)};return V.receiveMessage=function(i){return e&&i.type==="command"&&(i.command==="bar_code/scan_result"?C(String(i.payload?.rawValue??"")):i.command==="bar_code/aborted"&&(t(),L(i.payload?.reason==="alternative_options"?"alternative_options":"canceled"))),M.call(V,i)},V.fireMessage({type:"bar_code/scan",payload:{title:H.title,description:H.description,...H.alternative?{alternative_option_label:H.alternative}:{}}}),{notify:i=>V.fireMessage({type:"bar_code/notify",payload:{message:i}}),close:()=>{e&&(t(),V.fireMessage({type:"bar_code/close"}))}}};var t9=(V,H)=>V.expires===H.expires?V.added_at.localeCompare(H.added_at):V.expires===null?1:H.expires===null?-1:V.expires.localeCompare(H.expires),t5=class{constructor(H){this.hass=H;this.state={status:"loading",products:new Map,packages:[]};this.listeners=new Set}setHass(H){this.hass=H}add(H){window.clearTimeout(this.releaseTimer),this.listeners.add(H),this.unsubscribe||this.start(),H(this.state)}remove(H){this.listeners.delete(H),!this.listeners.size&&(this.releaseTimer=window.setTimeout(()=>this.stop(),1e4))}retry(){this.stop(),this.set({...this.state,status:"loading",error:void 0}),this.start()}start(){this.unsubscribe=A3(this.hass,H=>{this.set({status:"ready",products:new Map(H.products.map(C=>[C.id,C])),packages:[...H.packages].sort(t9)})}),this.unsubscribe.catch(H=>{this.unsubscribe=void 0,this.set({...this.state,status:"error",error:D(H)})})}stop(){let H=this.unsubscribe;this.unsubscribe=void 0,H?.then(C=>C()).catch(()=>{})}set(H){this.state=H,this.listeners.forEach(C=>C(H))}},i5=new WeakMap,i9=V=>{let H=i5.get(V.connection);return H||(H=new t5(V),i5.set(V.connection,H)),H.setHass(V),H},u1=class{constructor(H,C){this.host=H;this.getHass=C;this.state={status:"loading",products:new Map,packages:[]};this.connected=!1;this.listener=H=>{this.state=H,this.host.requestUpdate()};H.addController(this)}hostConnected(){this.connected=!0,this.attach()}hostDisconnected(){this.connected=!1,this.store?.remove(this.listener),this.store=void 0}hostUpdate(){this.attach()}retry(){this.store?.retry()}attach(){let H=this.getHass();if(!(!this.connected||!H)){if(this.store&&i5.get(H.connection)===this.store){this.store.setHass(H);return}this.store?.remove(this.listener),this.store=i9(H),this.store.add(this.listener)}}};var M1=["fridge","freezer","pantry"];var d0="kitchen-last-location",o9=()=>{let V=localStorage.getItem(d0);return V&&M1.includes(V)?V:"fridge"},a9="showPicker"in HTMLInputElement.prototype,T=class extends B{constructor(){super(...arguments);this.open=!1;this.mode="add";this.view="scan";this.typed="";this.saving=!1;this.readDates=!1;this.reading=!1;this.inventory=new u1(this,()=>this.hass);this.busy=!1;this.showTypeView=()=>{this.view="type",this.focusNow("#barcode")}}start(C={}){if(this.mode=C.mode??"add",this.defaultLocation=C.location,this.result=void 0,this.error=void 0,this.hass&&u3(this.hass).then(r=>this.readDates=r),C.manual){this.startManual();return}let L=U2(this.hass);if(L)try{this.startNative(L);return}catch{}this.view="scan",this.open=!0}startNative(C){let L=this.mode==="add";this.native=n0(C,L?{title:"Scan to add",description:"Point the camera at the barcode on the package.",alternative:"Add without barcode"}:{title:"Scan to use",description:"Scan a package you used up. Kitchen takes the one that expires first."},r=>{L?(this.native?.close(),this.native=void 0,this.open=!0,this.onBarcode(r)):this.useBarcode(r).then(M=>this.native?.notify(M.text))},r=>{this.native=void 0,r==="alternative_options"&&this.startManual()})}startManual(){let C=this.open;this.draft=this.newDraft(),this.view="confirm",this.open=!0,C&&this.focusNow("#name")}focusNow(C){this.performUpdate(),this.renderRoot.querySelector(C)?.focus()}newDraft(C){return{barcode:C,loading:!!C,name:"",location:this.defaultLocation??o9(),count:1,choice:"none"}}disconnectedCallback(){super.disconnectedCallback(),this.native?.close(),this.native=void 0}get products(){return this.inventory.state.products}productByBarcode(C){for(let L of this.products.values())if(L.barcode===C)return L}onBarcode(C){if(this.mode==="use"){this.useBarcode(C);return}this.view="confirm",this.lookup(C)}async lookup(C){let L=this.newDraft(C);this.draft=L,this.error=void 0;try{let r=await n3(this.hass,C);if(this.draft!==L)return;let{product:M,suggestion:e}=r,t=M??void 0;this.draft={...L,loading:!1,lookup:r,productId:t?.id,originalName:t?.name,name:t?.name??e?.name??"",imageUrl:t?.image_url??e?.image_url??void 0,category:t?.category??e?.category??void 0,detail:[e?.brand,e?.quantity_text].filter(Boolean).join(", ")||void 0,location:this.defaultLocation??this.usualLocation(t)??L.location}}catch{if(this.draft!==L)return;this.draft={...L,loading:!1,lookupFailed:!0}}this.loadSuggestion()}usualLocation(C){if(!C)return;let L=this.inventory.state.packages.find(M=>M.product_id===C.id);if(L)return L.location;let r=M1.filter(M=>C.shelf_life_days[M]!==void 0);return r.length===1?r[0]:void 0}async loadSuggestion(){let C=this.draft;if(!(!C?.productId||!this.hass))try{let L=await d3(this.hass,C.productId,C.location);if(this.draft?.productId!==C.productId||this.draft.location!==C.location)return;let r=this.draft.choice!=="none"&&this.draft.choice!=="suggested";this.draft={...this.draft,suggestion:L,choice:r?this.draft.choice:L.expires?"suggested":"none"}}catch{}}async useBarcode(C){if(this.busy)return{ok:!1,text:""};this.busy=!0;try{let L=this.productByBarcode(C);if(!L)return this.showResult({ok:!1,text:"This barcode isn't in Kitchen yet"});let r=this.inventory.state.packages.find(o=>o.product_id===L.id);if(!r)return this.showResult({ok:!1,text:`No ${L.name} in stock`});let M=n1(L)&&r.quantity>1?1:void 0,{event_id:e}=await O1(this.hass,r.id,M),t=M?`${L.name}: used one, ${A1(this.hass,r.quantity-1)} left`:`Used up ${L.name}`,i=this.undoAction([e]);return this.open||$({message:t,action:i}),this.showResult({ok:!0,text:t,undo:i.run})}catch{return this.showResult({ok:!1,text:"Couldn't use it. Try again."})}finally{this.busy=!1}}showResult(C){return this.result=C,C.ok||j("warning"),C}undoAction(C){return{text:"Undo",run:async()=>{try{let L=typeof C=="function"?await C():C;for(let r of L)await T1(this.hass,r);this.result?.undo&&(this.result={ok:!0,text:"Undone"})}catch(L){$({message:D(L)==="undo_conflict"?"Can't undo: it changed since":"Couldn't undo. Try again."})}}}}submitTyped(C){C.preventDefault();let L=this.typed.replace(/\s/g,"");if(L){if(this.mode==="use"){this.useBarcode(L),this.typed="";return}this.typed="",this.view="confirm",this.lookup(L)}}patch(C){this.draft={...this.draft,...C}}setLocation(C){this.draft?.location!==C&&(this.patch({location:C}),this.loadSuggestion())}expires(){let C=this.draft,L=a1();switch(C.choice){case"suggested":return C.suggestion?.expires??null;case"3d":return U(v1(L,3));case"1w":return U(v1(L,7));case"1m":return U(J1(L,1));case"picked":return C.picked??null;case"photo":return C.photo?.expires??null;default:return null}}openDatePicker(){let C=this.dateInput;if(C){if(C.value=this.expires()??U(a1()),a9)try{C.showPicker();return}catch{}C.focus(),C.click()}}onDatePicked(C){let L=C.target.value;L&&this.patch({choice:"picked",picked:L})}async onPhoto(C){let L=C.target,r=L.files?.[0];if(L.value="",!(!r||!this.hass)){this.reading=!0,this.patch({photoMessage:void 0});try{let M=await A9(r),e=await $2(this.hass,M,this.draft?.name||void 0);e.expires?this.patch({choice:"photo",photo:{expires:e.expires,confidence:e.confidence}}):this.patch({photoMessage:"No date found on the photo. Pick it instead."})}catch(M){let e=D(M);e==="not_configured"&&(this.readDates=!1),this.patch({photoMessage:e==="read_failed"?"The AI couldn't read the photo. Pick the date instead.":"Couldn't read the photo. Pick the date instead."})}finally{this.reading=!1}}}async save(C){C.preventDefault();let L=this.draft;if(!L||!this.hass||this.saving)return;let r=L.name.trim();if(!r){this.error="Give it a name first.";return}this.saving=!0,this.error=void 0;try{let M=L.productId;if(!M&&!L.barcode){let A=Z2(r);M=[...this.products.values()].find(d=>Z2(d.name)===A)?.id}M&&L.originalName&&r!==L.originalName&&await m3(this.hass,M,{name:r});let{product:e,packages:t}=await p3(this.hass,{...M?{product_id:M}:{product:{name:r,...L.barcode?{barcode:L.barcode}:{},...L.imageUrl?{image_url:L.imageUrl}:{},...L.category?{category:L.category}:{}}},location:L.location,count:L.count,expires:this.expires()});localStorage.setItem(d0,L.location),j("success");let i=t.length,o=`Added ${i>1?`${i} \xD7 `:""}${e.name} to ${C2(L.location)}`,n=this.hass,a=this.undoAction(()=>s3(n,t));L.barcode&&!U2(this.hass)?(this.result={ok:!0,text:o,undo:a.run},this.draft=void 0,this.view="scan"):($({message:o,action:a}),this.close(),L.barcode&&this.start({mode:"add",location:this.defaultLocation}))}catch(M){this.error=D(M)==="invalid"||D(M)==="invalid_format"?"Kitchen didn't accept this. Check the name and date.":"Couldn't add it. Check the connection and try again."}finally{this.saving=!1}}close(){this.open=!1}onClosed(){this.open=!1,this.draft=void 0,this.result=void 0,this.typed=""}get heading(){return this.view==="confirm"?this.draft?.barcode?"Add food":"Add without barcode":this.view==="type"?"Type the barcode":this.mode==="use"?"Scan to use":"Scan to add"}render(){return m`<kc-sheet .open=${this.open} .heading=${this.heading} @closed=${this.onClosed}>
+      ${this.open?this.view==="confirm"?this.renderConfirm():this.view==="type"?this.renderType():this.renderScan():l}
+    </kc-sheet>`}renderResult(){if(!this.result)return m`<p class="result muted" role="status">
+        ${this.mode==="use"?"Kitchen uses the package that expires first.":"Scan packages one after another."}
+      </p>`;let C=this.result.undo;return m`<p class="result ${this.result.ok?"":"warn"}" role="status">
+      ${f(this.result.ok?v2:j1)}
+      <span class="result-text">${this.result.text}</span>
+      ${C?m`<button type="button" class="btn undo" @click=${C}>Undo</button>`:l}
+    </p>`}renderScan(){return m`
+      <kc-scanner
+        .active=${this.open&&this.view==="scan"}
+        @barcode=${C=>this.onBarcode(C.detail.value)}
+      ></kc-scanner>
+      ${this.renderResult()}
+      <div class="alt-actions">
+        <button type="button" class="btn neutral" @click=${this.showTypeView}>
+          ${f(V3)} Type barcode
+        </button>
+        ${this.mode==="add"?m`<button type="button" class="btn neutral" @click=${()=>this.startManual()}>
+              ${f(t3)} No barcode
+            </button>`:l}
+      </div>
+    `}renderType(){let C=e5(this.typed.replace(/\s/g,""));return m`<form class="type" @submit=${this.submitTyped}>
+      <div class="field">
+        <label for="barcode">Barcode</label>
+        <input
+          id="barcode"
+          class="input"
+          inputmode="numeric"
+          autocomplete="off"
+          enterkeyhint=${this.mode==="use"?"done":"search"}
+          placeholder="Digits under the barcode"
+          .value=${this.typed}
+          @input=${L=>this.typed=L.target.value}
+        />
+      </div>
+      ${this.mode==="use"?this.renderResult():l}
+      <div class="row-actions">
+        <button type="button" class="btn neutral" @click=${()=>this.view="scan"}>
+          ${f(P1)} Use camera
+        </button>
+        <button type="submit" class="btn filled" ?disabled=${!C}>
+          ${this.mode==="use"?"Use it":"Look up"}
+        </button>
+      </div>
+    </form>`}renderConfirm(){let C=this.draft;if(!C)return l;let L=this.hass,r=this.expires(),M=C.lookup?.source,e=C.productId?this.inventory.state.packages.filter(d=>d.product_id===C.productId):[],t=M==="kitchen"?e.length?`${e.length} in stock`:"None in stock":M==="open_food_facts"?"From Open Food Facts":M==="upcitemdb"?"From UPCitemdb":void 0,i=a1(),o=[["3d","3 days",U(v1(i,3))],["1w","1 week",U(v1(i,7))],["1m","1 month",U(J1(i,1))]],n=C.suggestion?.expires,a=C.choice==="suggested"&&C.suggestion?.basis==="learned"?"From the last time you added it":C.choice==="suggested"&&C.suggestion?.basis==="category"?"Usual for this kind of food":C.choice==="photo"&&C.photo?C.photo.confidence<.7?"Read from the photo. Check it against the package.":"Read from the photo":void 0,A={name:C.name,image_url:C.imageUrl??null,category:C.category??null};return m`${C.barcode?m`<button
+            slot="header-actions"
+            type="button"
+            class="btn header-btn"
+            @click=${()=>{this.draft=void 0,this.view="scan"}}
+          >
+            ${f(P1)} Scan again
+          </button>`:l}
+      <form id="confirm" @submit=${this.save}>
+        <div class="product">
+          ${C.loading?m`<div class="thumb big skeleton"></div>`:_1(A,64)}
+          <div class="product-text">
+            <div class="field">
+              <label for="name">Name</label>
+              <input
+                id="name"
+                class="input"
+                autocomplete="off"
+                autocapitalize="sentences"
+                enterkeyhint="done"
+                list=${C.barcode?l:"known-products"}
+                placeholder=${C.loading?"Looking it up\u2026":""}
+                .value=${C.name}
+                ?disabled=${C.loading}
+                @input=${d=>this.patch({name:d.target.value})}
+              />
+              ${C.barcode?l:m`<datalist id="known-products">
+                    ${[...this.products.values()].map(d=>m`<option value=${d.name}></option>`)}
+                  </datalist>`}
+            </div>
+            <p class="meta">
+              ${C.loading?m`<span class="skeleton-line"></span>`:C.lookupFailed?"Lookup failed. Type the name yourself.":C.barcode&&M==="none"?"Not found in the product databases. Type the name.":[C.detail,t].filter(Boolean).join(". ")}
+            </p>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend class="label">Where</legend>
+          <div class="chips" role="radiogroup" aria-label="Where">
+            ${M1.map(d=>m`<button
+                  type="button"
+                  class="chip"
+                  role="radio"
+                  aria-checked=${C.location===d?"true":"false"}
+                  @click=${()=>this.setLocation(d)}
+                >
+                  ${K[d]}
+                </button>`)}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend class="label">Packages</legend>
+          <div class="stepper" role="group" aria-label="Packages">
+            ${N(m1,"One less",()=>this.patch({count:Math.max(1,C.count-1)}),"",C.count<=1)}
+            <output aria-live="polite">${C.count}</output>
+            ${N(B1,"One more",()=>this.patch({count:Math.min(99,C.count+1)}))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend class="label">Expires</legend>
+          <div class="chips" role="radiogroup" aria-label="Expires">
+            ${n?m`<button
+                  type="button"
+                  class="chip"
+                  role="radio"
+                  aria-checked=${C.choice==="suggested"?"true":"false"}
+                  @click=${()=>this.patch({choice:"suggested"})}
+                >
+                  ${x1(L,n)}
+                </button>`:l}
+            ${o.map(([d,p])=>m`<button
+                  type="button"
+                  class="chip"
+                  role="radio"
+                  aria-checked=${C.choice===d?"true":"false"}
+                  @click=${()=>this.patch({choice:d})}
+                >
+                  ${p}
+                </button>`)}
+            <span class="date-chip">
+              <button
+                type="button"
+                class="chip"
+                role="radio"
+                aria-checked=${C.choice==="picked"||C.choice==="photo"?"true":"false"}
+                @click=${this.openDatePicker}
+              >
+                ${(C.choice==="picked"||C.choice==="photo")&&r?x1(L,r):"Pick date"}
+              </button>
+              <input
+                id="date"
+                type="date"
+                tabindex="-1"
+                aria-hidden="true"
+                @change=${this.onDatePicked}
+              />
+            </span>
+            <button
+              type="button"
+              class="chip"
+              role="radio"
+              aria-checked=${C.choice==="none"?"true":"false"}
+              @click=${()=>this.patch({choice:"none"})}
+            >
+              No date
+            </button>
+          </div>
+          ${r||a?m`<p class="expiry-summary">
+                ${r?m`<span>${c2(L,r)}</span>`:l}
+                ${a?m`<span class="basis">${a}</span>`:l}
+              </p>`:l}
+          ${this.readDates?m`<button
+                  type="button"
+                  class="btn neutral photo-btn"
+                  ?disabled=${this.reading}
+                  @click=${()=>this.photoInput?.click()}
+                >
+                  ${this.reading?P3("Reading the date"):f(_5)}
+                  ${this.reading?"Reading the date\u2026":"Read date from photo"}
+                </button>
+                <input
+                  id="photo"
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  hidden
+                  @change=${this.onPhoto}
+                />
+                ${C.photoMessage?m`<p class="basis">${C.photoMessage}</p>`:l}`:l}
+        </fieldset>
+      </form>
+      <div slot="footer" class="footer">
+        ${this.error?m`<p class="notice error" role="alert">${f(j1)} ${this.error}</p>`:l}
+        <button
+          type="submit"
+          form="confirm"
+          class="btn filled big"
+          ?disabled=${this.saving||C.loading||!C.name.trim()}
+        >
+          ${this.saving?"Adding\u2026":`Add ${C.count>1?`${C.count} `:""}to ${C2(C.location)}`}
+        </button>
+      </div>`}};T.styles=[G,z,b`
+      :host {
+        display: contents;
+      }
+      .result {
+        display: flex;
+        align-items: center;
+        gap: var(--kc-space-2);
+        min-height: 44px;
+        margin: var(--kc-space-2) 0 0;
+        font-size: var(--kc-font-m);
+        color: var(--kc-text);
+        --mdc-icon-size: 20px;
+      }
+      .result > :first-child {
+        color: var(--kc-primary);
+      }
+      .result.warn > :first-child {
+        color: var(--kc-soon);
+      }
+      .result-text {
+        flex: 1;
+        min-width: 0;
+      }
+      .result .undo {
+        min-height: 40px;
+        /* The label lines up with the buttons' right edge; the padding still takes taps. */
+        margin: -8px calc(-1 * var(--kc-space-4)) -8px 0;
+      }
+      .result.muted {
+        color: var(--kc-text-2);
+      }
+      .alt-actions,
+      .row-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--kc-space-2);
+        margin-top: var(--kc-space-2);
+      }
+      .alt-actions .btn {
+        flex: 1;
+      }
+      .row-actions {
+        justify-content: space-between;
+        margin-top: var(--kc-space-4);
+      }
+      .type .field {
+        margin-top: var(--kc-space-1);
+      }
+
+      form#confirm {
+        display: flex;
+        flex-direction: column;
+        gap: var(--kc-space-5);
+      }
+      .header-btn {
+        min-height: 40px;
+        padding: 0 var(--kc-space-3);
+      }
+      .product {
+        display: flex;
+        gap: var(--kc-space-4);
+        align-items: flex-start;
+      }
+      .product > .thumb {
+        margin-top: 20px;
+      }
+      /* Show the whole package here: this is where people check the scan found the right one. */
+      .product > .thumb img {
+        object-fit: contain;
+      }
+      /* Known names still come up while typing; Chrome's extra arrow only adds noise. */
+      #name::-webkit-calendar-picker-indicator {
+        display: none !important;
+      }
+      .thumb.big {
+        width: 64px;
+        height: 64px;
+      }
+      .product-text {
+        flex: 1;
+        min-width: 0;
+      }
+      .meta {
+        margin: var(--kc-space-1) 0 0;
+        min-height: 18px;
+        font-size: var(--kc-font-s);
+        line-height: 1.5;
+        color: var(--kc-text-2);
+      }
+      .skeleton,
+      .skeleton-line {
+        background: var(--kc-fill);
+        animation: kc-pulse 1.2s ease-in-out infinite;
+      }
+      .skeleton-line {
+        display: inline-block;
+        width: 60%;
+        height: 12px;
+        border-radius: var(--kc-radius-s);
+      }
+      @keyframes kc-pulse {
+        50% {
+          opacity: 0.5;
+        }
+      }
+      fieldset {
+        margin: 0;
+        padding: 0;
+        border: none;
+        min-width: 0;
+      }
+      legend {
+        padding: 0;
+        margin-bottom: var(--kc-space-2);
+      }
+      .stepper {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--kc-space-1);
+        border: 1px solid var(--kc-outline);
+        border-radius: var(--kc-radius-pill);
+      }
+      .stepper output {
+        min-width: 2ch;
+        text-align: center;
+        font-size: var(--kc-font-l);
+        font-weight: var(--kc-weight-medium);
+        font-variant-numeric: tabular-nums;
+      }
+      .date-chip {
+        position: relative;
+        display: inline-flex;
+      }
+      .date-chip input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        opacity: 0;
+        pointer-events: none;
+        border: none;
+        padding: 0;
+      }
+      .expiry-summary {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin: var(--kc-space-3) 0 0;
+        font-size: var(--kc-font-m);
+      }
+      .basis {
+        margin: 0;
+        font-size: var(--kc-font-s);
+        color: var(--kc-text-2);
+      }
+      .photo-btn {
+        margin-top: var(--kc-space-3);
+      }
+      .footer {
+        display: flex;
+        flex-direction: column;
+        gap: var(--kc-space-3);
+        width: 100%;
+      }
+      .footer .notice {
+        margin: 0;
+      }
+      .footer .btn {
+        width: 100%;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .skeleton,
+        .skeleton-line {
+          animation: none;
+        }
+      }
+    `],u([F({attribute:!1})],T.prototype,"hass",2),u([k()],T.prototype,"open",2),u([k()],T.prototype,"mode",2),u([k()],T.prototype,"view",2),u([k()],T.prototype,"draft",2),u([k()],T.prototype,"typed",2),u([k()],T.prototype,"saving",2),u([k()],T.prototype,"error",2),u([k()],T.prototype,"result",2),u([k()],T.prototype,"readDates",2),u([k()],T.prototype,"reading",2),u([q("#date")],T.prototype,"dateInput",2),u([q("#photo")],T.prototype,"photoInput",2);var A9=async V=>{let H=await createImageBitmap(V),C=Math.min(1,1600/Math.max(H.width,H.height)),L=document.createElement("canvas");L.width=Math.round(H.width*C),L.height=Math.round(H.height*C),L.getContext("2d").drawImage(H,0,0,L.width,L.height),H.close();let r=L.toDataURL("image/jpeg",.85);return r.slice(r.indexOf(",")+1)};I("kitchen-add-flow",T);var L2=(V,H,C)=>{let L=new Map;for(let r of V){let M=[r.product_id,r.location,r.expires??"",r.opened?"o":""].join("|"),e=L.get(M);e||(e={key:M,product:H.get(r.product_id),location:r.location,expires:r.expires,opened:r.opened,packages:[],quantity:0,status:_3(r.expires,C)},L.set(M,e)),e.packages.push(r),e.quantity+=r.quantity}return[...L.values()]};var n9="showPicker"in HTMLInputElement.prototype,C1=class extends B{constructor(){super(...arguments);this.open=!1;this.amount="";this.inventory=new u1(this,()=>this.hass);this.useUp=()=>this.act("use",C=>O1(this.hass,C.id),`Used up ${this.name()}`);this.discard=()=>this.act("discard",C=>l3(this.hass,C.id),`Threw away ${this.name()}`);this.markOpened=()=>this.act("open",C=>x3(this.hass,C.id),`Marked ${this.name()} as opened`)}show(C){this.groupKey=C.key,this.follow=void 0,this.last=C,this.error=void 0,this.amount="",this.open=!0}get group(){if(!this.groupKey)return;let{packages:C,products:L}=this.inventory.state,r=new Set(this.last?.packages.map(i=>i.id)),M=L2(C,L,this.warningDays),t=(this.follow?M.find(i=>i.packages.some(o=>o.id===this.follow)):void 0)??M.find(i=>i.key===this.groupKey)??M.find(i=>i.packages.some(o=>r.has(o.id)));return t&&(this.groupKey=t.key,this.last=t),t}async act(C,L,r){let M=this.group?.packages[0];if(!M||!this.hass||this.busy)return;this.busy=C,this.error=void 0,this.follow=M.id;let e=this.hass;try{let{event_id:t}=await L(M);j("success"),$({message:r,action:{text:"Undo",run:()=>T1(e,t).catch(i=>$({message:D(i)==="undo_conflict"?"Can't undo: it changed since":"Couldn't undo. Try again."}))}})}catch(t){j("failure"),this.error=D(t)==="not_found"?"This package is gone. Someone else may have used it.":"That didn't work. Check the connection and try again."}finally{this.busy=void 0}}name(){return this.group?.product?.name??"it"}useSome(C){let L=this.group?.product?.unit??"pcs";return this.act("some",r=>O1(this.hass,r.id,C),`Used ${A1(this.hass,C)} ${L} of ${this.name()}`)}move(C){if(this.group?.location!==C)return this.act("move",L=>v3(this.hass,L.id,C),`Moved ${this.name()} to ${C2(C)}`)}setExpiry(C){if(this.group?.expires!==C)return this.act("date",L=>K1(this.hass,L.id,{expires:C}),C?`${this.name()} now expires ${x1(this.hass,C)}`:`Removed the date from ${this.name()}`)}setQuantity(C){if(!(C<=0))return this.act("quantity",L=>K1(this.hass,L.id,{quantity:C}),`${this.name()}: ${y1(this.hass,this.group?.product,C)||"1 pcs"} left`)}openDatePicker(){let C=this.dateInput;if(C){if(C.value=this.group?.expires??U(a1()),n9)try{C.showPicker();return}catch{}C.focus(),C.click()}}render(){let C=this.open?this.group:void 0,L=C??this.last;return m`<kc-sheet
+      .open=${this.open&&!!C}
+      .heading=${L?.product?.name??""}
+      @closed=${()=>{this.open=!1,this.groupKey=void 0,this.last=void 0}}
+    >
+      ${L?this.renderBody(L):l}
+    </kc-sheet>`}renderBody(C){let L=this.hass,r=C.product,M=C.packages[0],e=C.packages.length,t=n1(r),i=a1(),o=N3(L,M.added_by),n=y1(L,r,M.quantity),a=[K[C.location],e>1?`${e} packages`:void 0,n||void 0].filter(Boolean).join(", ");return m`
+      <div class="summary">
+        ${_1(r,56)}
+        <div>
+          <p class="status status-${C.status}">${c2(L,C.expires)}</p>
+          <p class="meta">${a}</p>
+        </div>
+      </div>
+      ${e>1?m`<p class="hint">Actions apply to one package at a time.</p>`:l}
+
+      <div class="main-actions">
+        <button type="button" class="btn filled big" ?disabled=${!!this.busy} @click=${this.useUp}>
+          ${f(I5)} Used up
+        </button>
+        ${t&&M.quantity>1?m`<button
+              type="button"
+              class="btn tonal big"
+              ?disabled=${!!this.busy}
+              @click=${()=>this.useSome(1)}
+            >
+              ${f(m1)} Use one
+            </button>`:l}
+        <button type="button" class="btn outlined big danger" ?disabled=${!!this.busy} @click=${this.discard}>
+          ${f(z5)} Thrown away
+        </button>
+      </div>
+      ${t?l:m`<form
+            class="use-some"
+            @submit=${A=>{A.preventDefault();let d=Number(this.amount.replace(",","."));d>0&&this.useSome(d).then(()=>this.amount="")}}
+          >
+            <div class="field">
+              <label for="amount">Use some (${r?.unit})</label>
+              <input
+                id="amount"
+                class="input"
+                inputmode="decimal"
+                enterkeyhint="done"
+                autocomplete="off"
+                placeholder=${A1(L,Math.round(M.quantity/2))}
+                .value=${this.amount}
+                @input=${A=>this.amount=A.target.value}
+              />
+            </div>
+            <button type="submit" class="btn neutral" ?disabled=${!(Number(this.amount.replace(",","."))>0)}>
+              Use
+            </button>
+          </form>`}
+      ${this.error?m`<p class="notice error" role="alert">${f(j1)} ${this.error}</p>`:l}
+
+      <section>
+        ${C.opened?m`<h3>Opened</h3>`:l}
+        ${C.opened?m`<p class="value">
+              ${f(N2)}
+              ${W2(L,C.opened).replace(/^./,A=>A.toUpperCase())}
+            </p>`:m`<button type="button" class="btn neutral" ?disabled=${!!this.busy} @click=${this.markOpened}>
+              ${f(N2)} Mark as opened
+            </button>`}
+      </section>
+
+      <section>
+        <h3 id="where">Where</h3>
+        <div class="chips" role="radiogroup" aria-labelledby="where">
+          ${M1.map(A=>m`<button
+                type="button"
+                class="chip"
+                role="radio"
+                aria-checked=${C.location===A?"true":"false"}
+                @click=${()=>this.move(A)}
+              >
+                ${K[A]}
+              </button>`)}
+        </div>
+      </section>
+
+      <section>
+        <h3 id="date-label">Change date</h3>
+        <div class="chips" role="group" aria-labelledby="date-label">
+          <button type="button" class="chip" @click=${()=>this.setExpiry(U(v1(i,3)))}>3 days</button>
+          <button type="button" class="chip" @click=${()=>this.setExpiry(U(v1(i,7)))}>1 week</button>
+          <button type="button" class="chip" @click=${()=>this.setExpiry(U(J1(i,1)))}>1 month</button>
+          <span class="date-chip">
+            <button type="button" class="chip" @click=${this.openDatePicker}>Pick date</button>
+            <input
+              id="date"
+              type="date"
+              tabindex="-1"
+              aria-hidden="true"
+              @change=${A=>{let d=A.target.value;d&&this.setExpiry(d)}}
+            />
+          </span>
+          ${C.expires?m`<button type="button" class="chip" @click=${()=>this.setExpiry(null)}>No date</button>`:l}
+        </div>
+      </section>
+
+      <section>
+        <h3 id="qty-label">${t&&C.packages.length>1?"Pieces in this package":"Amount left"}</h3>
+        ${t?m`<div class="stepper" role="group" aria-labelledby="qty-label">
+              ${N(m1,"One less",()=>this.setQuantity(M.quantity-1),"",M.quantity<=1)}
+              <output aria-live="polite">${A1(L,M.quantity)}</output>
+              ${N(B1,"One more",()=>this.setQuantity(M.quantity+1))}
+            </div>`:m`<p class="value">${n}</p>`}
+      </section>
+
+      <p class="provenance">
+        Added ${o?`by ${o} `:""}${W2(L,M.added_at.slice(0,10))}${r?.barcode?m`<br />Barcode <span class="mono">${r.barcode}</span>`:l}
+      </p>
+    `}};C1.styles=[G,z,b`
+      :host {
+        display: contents;
+      }
+      .summary {
+        display: flex;
+        gap: var(--kc-space-4);
+        align-items: center;
+      }
+      .summary p {
+        margin: 0;
+      }
+      .status {
+        font-size: var(--kc-font-l);
+        font-weight: var(--kc-weight-medium);
+        line-height: 1.35;
+      }
+      .status-ok,
+      .status-none {
+        color: var(--kc-text);
+      }
+      .meta {
+        margin-top: 2px !important;
+        font-size: var(--kc-font-m);
+        color: var(--kc-text-2);
+      }
+      .hint {
+        margin: var(--kc-space-3) 0 0;
+        font-size: var(--kc-font-s);
+        color: var(--kc-text-2);
+      }
+      .main-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--kc-space-2);
+        margin-top: var(--kc-space-5);
+      }
+      .main-actions .btn {
+        padding: 0 var(--kc-space-3);
+        white-space: nowrap;
+      }
+      .main-actions .btn:first-child:nth-last-child(3) {
+        grid-column: 1 / -1;
+      }
+      .use-some {
+        display: flex;
+        align-items: flex-end;
+        gap: var(--kc-space-2);
+        margin-top: var(--kc-space-4);
+      }
+      .use-some .field {
+        flex: 1;
+      }
+      .use-some .btn {
+        min-height: 48px;
+      }
+      .notice {
+        margin: var(--kc-space-4) 0 0;
+      }
+      section {
+        margin-top: var(--kc-space-6);
+      }
+      h3 {
+        margin: 0 0 var(--kc-space-2);
+        font-size: var(--kc-font-s);
+        font-weight: var(--kc-weight-medium);
+        color: var(--kc-text-2);
+      }
+      .value {
+        display: flex;
+        align-items: center;
+        gap: var(--kc-space-2);
+        margin: 0;
+        min-height: 40px;
+        font-size: var(--kc-font-m);
+        --mdc-icon-size: 20px;
+      }
+      .value > :first-child {
+        color: var(--kc-text-2);
+      }
+      .stepper {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--kc-space-1);
+        border: 1px solid var(--kc-outline);
+        border-radius: var(--kc-radius-pill);
+      }
+      .stepper output {
+        min-width: 3ch;
+        text-align: center;
+        font-size: var(--kc-font-l);
+        font-weight: var(--kc-weight-medium);
+        font-variant-numeric: tabular-nums;
+      }
+      .date-chip {
+        position: relative;
+        display: inline-flex;
+      }
+      .date-chip input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        opacity: 0;
+        pointer-events: none;
+        border: none;
+        padding: 0;
+      }
+      .provenance {
+        margin: var(--kc-space-6) 0 0;
+        padding-top: var(--kc-space-4);
+        border-top: 1px solid var(--kc-divider);
+        font-size: var(--kc-font-s);
+        line-height: 1.6;
+        color: var(--kc-text-2);
+        user-select: text;
+      }
+      .mono {
+        font-family: var(--ha-font-family-code, ui-monospace, monospace);
+        font-variant-numeric: tabular-nums;
+      }
+    `],u([F({attribute:!1})],C1.prototype,"hass",2),u([F({type:Number,attribute:!1})],C1.prototype,"warningDays",2),u([k()],C1.prototype,"open",2),u([k()],C1.prototype,"busy",2),u([k()],C1.prototype,"error",2),u([k()],C1.prototype,"amount",2),u([q("#date")],C1.prototype,"dateInput",2);I("kitchen-package-sheet",C1);var a5=V=>[...V?[{value:"all",label:"All"}]:[],...M1.map(H=>({value:H,label:K[H]}))],d9={title:"Title",count:"Rows",days:"Days ahead",location:"Location",mode:"Button"},A5=V=>d9[V.name]??V.name,r2=(V,H)=>R1("ha-card")?E5`<${D2`ha-card`} .header=${H}>${V}</${D2`ha-card`}>`:m`<div class="fallback-card">
+        ${H?m`<h1 class="card-header">${H}</h1>`:l}${V}
+      </div>`,e1=class extends B{constructor(){super(...arguments);this.inventory=new u1(this,()=>this.hass);this.openGroup=C=>this.sheet.show(C)}connectedCallback(){super.connectedCallback(),y3(this,["ha-card","ha-icon-button","ha-svg-icon"])}get sheet(){return this.renderRoot.querySelector("kitchen-package-sheet")}renderState(C){return m`<p class="empty">${C}</p>`}renderStatus(){let{status:C,error:L}=this.inventory.state;if(C==="loading")return m`<div class="loading" aria-busy="true">
+        ${[0,1,2].map(()=>m`<div class="skeleton"></div>`)}
+      </div>`;if(C==="error")return m`<div class="empty">
+        ${L==="not_loaded"||L==="unknown_command"?"Kitchen isn't loaded.":"Kitchen isn't responding."}
+        <button type="button" class="btn neutral" @click=${()=>this.inventory.retry()}>Try again</button>
+      </div>`}};e1.styles=[G,z,W3,b`
+      :host {
+        display: block;
+      }
+      .fallback-card {
+        display: block;
+        height: 100%;
+        background: var(--ha-card-background, var(--card-background-color, #fff));
+        border: var(--ha-card-border-width, 1px) solid
+          var(--ha-card-border-color, var(--divider-color, #e0e0e0));
+        border-radius: var(--ha-card-border-radius, var(--kc-radius-l));
+        box-shadow: var(--ha-card-box-shadow, none);
+        color: var(--kc-text);
+      }
+      .card-header {
+        margin: 0;
+        padding: var(--kc-space-5) var(--kc-space-4) var(--kc-space-3);
+        font-size: var(--ha-card-header-font-size, var(--kc-font-2xl));
+        font-weight: var(--kc-weight-normal);
+        line-height: 1.2;
+      }
+      ha-card {
+        height: 100%;
+        overflow: hidden;
+      }
+      .rows {
+        padding-bottom: var(--kc-space-2);
+      }
+      /* Like Home Assistant's card-content after a header. */
+      .rows {
+        margin-top: calc(var(--kc-space-3) * -1);
+      }
+      .empty {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--kc-space-3);
+        margin: 0;
+        padding: var(--kc-space-2) var(--kc-space-4) var(--kc-space-5);
+        color: var(--kc-text-2);
+        font-size: var(--kc-font-m);
+      }
+      .loading {
+        display: grid;
+        gap: var(--kc-space-2);
+        padding: var(--kc-space-2) var(--kc-space-4) var(--kc-space-4);
+      }
+      .skeleton {
+        height: 48px;
+        border-radius: var(--kc-radius-m);
+        background: var(--kc-fill);
+      }
+      .footer {
+        display: flex;
+        justify-content: flex-end;
+        padding: 0 var(--kc-space-2) var(--kc-space-2);
+      }
+      .footer .btn {
+        min-height: 36px;
+      }
+    `],u([F({attribute:!1})],e1.prototype,"hass",2),u([k()],e1.prototype,"config",2);var o5=class extends e1{static getConfigForm(){return{schema:[{name:"title",selector:{text:{}}},{type:"grid",name:"",schema:[{name:"count",selector:{number:{min:1,max:30,mode:"box"}}},{name:"days",selector:{number:{min:0,max:90,mode:"box",unit_of_measurement:"days"}}}]},{name:"location",selector:{select:{mode:"dropdown",options:a5(!0)}}}],computeLabel:A5}}static getStubConfig(){return{count:5,days:7}}setConfig(H){if(H.location&&H.location!=="all"&&!M1.includes(H.location))throw new Error("location must be fridge, freezer, pantry or all");this.config=H}getCardSize(){return 1+(this.config?.count??5)}getGridOptions(){return{columns:12,min_columns:6}}render(){if(!this.config)return l;let H=this.config.count??5,C=this.config.days??7,L=this.config.location??"all",r=this.config.title??"Expiring soon",M=this.renderStatus();if(M)return r2(M,r);let{packages:e,products:t}=this.inventory.state,i=L2(e,t,2).filter(A=>{let d=F1(A.expires);return d!==null&&d<=C&&(L==="all"||A.location===L)}),o=i.slice(0,H),n=i.length-o.length,a=L==="all"?"":` in the ${L}`;return m`${r2(o.length?m`<ul class="rows">
+                ${o.map(A=>G2(this.hass,A,{showLocation:L==="all",onOpen:this.openGroup,onQuickUse:d=>S2(this.hass,d)}))}
+              </ul>
+              ${n>0?m`<div class="footer">
+                    <button type="button" class="btn" @click=${()=>w3("/kitchen")}>
+                      ${n} more in Kitchen
+                    </button>
+                  </div>`:l}`:this.renderState(C===0?`Nothing expires today${a}.`:`Nothing expires in the next ${C} days${a}.`),r)}
+      <kitchen-package-sheet .hass=${this.hass}></kitchen-package-sheet>`}},O2=class extends e1{static getConfigForm(){return{schema:[{name:"location",required:!0,selector:{select:{mode:"dropdown",options:a5(!1)}}},{name:"title",selector:{text:{}}}],computeLabel:A5}}static getStubConfig(){return{location:"fridge"}}setConfig(H){if(H.location&&!M1.includes(H.location))throw new Error("location must be fridge, freezer or pantry");this.config=H}getCardSize(){return 4}getGridOptions(){return{columns:12,min_columns:6}}trailing(H){let C=this.hass,L=n1(H.product),r=H.product?.name??"it";return L?m`<div class="stepper">
+      ${N(m1,H2(H)?`Use one ${r}`:`${r} used up`,()=>S2(C,H))}
+      <output>${A1(C,H.quantity)}</output>
+      ${N(B1,`One more ${r}`,()=>U3(C,H))}
+    </div>`:m`<span class="amount">${y1(C,H.product,H.packages[0].quantity)}</span>
+        ${N(m1,`Use up ${r}`,()=>S2(C,H))}`}render(){if(!this.config)return l;let H=this.config.location??"fridge",C=this.config.title??K[H],L=this.renderStatus();if(L)return r2(L,C);let{packages:r,products:M}=this.inventory.state,e=L2(r.filter(t=>t.location===H),M,2);return m`${r2(e.length?m`<ul class="rows location">
+              ${e.map(t=>G2(this.hass,t,{onOpen:this.openGroup,trailing:this.trailing(t)}))}
+            </ul>`:this.renderState(`The ${H} is empty.`),C)}
+      <kitchen-package-sheet .hass=${this.hass}></kitchen-package-sheet>`}};O2.styles=[...e1.styles,b`
+      .location .count {
+        display: none;
+      }
+      .stepper {
+        display: flex;
+        align-items: center;
+        flex: none;
+      }
+      .stepper output {
+        min-width: 2ch;
+        text-align: center;
+        font-size: var(--kc-font-l);
+        font-variant-numeric: tabular-nums;
+      }
+      .amount {
+        flex: none;
+        font-size: var(--kc-font-m);
+        color: var(--kc-text-2);
+        font-variant-numeric: tabular-nums;
+      }
+      .location .row-main {
+        padding-right: var(--kc-space-1);
+      }
+    `];var k2=class extends e1{static getConfigForm(){return{schema:[{name:"mode",selector:{select:{mode:"dropdown",options:[{value:"both",label:"Scan to add and scan to use"},{value:"add",label:"Scan to add"},{value:"use",label:"Scan to use"}]}}},{name:"location",selector:{select:{mode:"dropdown",options:a5(!1)}}},{name:"title",selector:{text:{}}}],computeLabel:H=>H.name==="location"?"Add to":A5(H)}}static getStubConfig(){return{mode:"both"}}setConfig(H){if(H.mode&&!["add","use","both"].includes(H.mode))throw new Error("mode must be add, use or both");this.config=H}getCardSize(){return 2}getGridOptions(){return{columns:6,min_columns:3}}scan(H){this.renderRoot.querySelector("kitchen-add-flow").start({mode:H,location:this.config.location})}render(){if(!this.config)return l;let H=this.config.mode??"both";return m`${r2(m`<div class="scan ${H}">
+          ${H!=="add"?m`<button
+                type="button"
+                class="btn ${H==="use"?"filled":"outlined"} big"
+                @click=${()=>this.scan("use")}
+              >
+                ${H==="use"?f(P1):l} Scan to use
+              </button>`:l}
+          ${H!=="use"?m`<button type="button" class="btn filled big" @click=${()=>this.scan("add")}>
+                ${f(P1)} Scan to add
+              </button>`:l}
+        </div>`,this.config.title)}
+      <kitchen-add-flow .hass=${this.hass}></kitchen-add-flow>`}};k2.styles=[...e1.styles,b`
+      .scan {
+        display: grid;
+        gap: var(--kc-space-2);
+        padding: var(--kc-space-4);
+      }
+      .scan.both {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      }
+      .scan .btn {
+        padding: 0 var(--kc-space-3);
+      }
+    `];I("kitchen-expiring-card",o5);I("kitchen-location-card",O2);I("kitchen-scan-card",k2);var y2=window;y2.customCards=y2.customCards??[];var p9=new Set(y2.customCards.map(V=>V.type));for(let V of[{type:"kitchen-expiring-card",name:"Kitchen: expiring soon",description:"The food that expires first, with a button to use it up."},{type:"kitchen-location-card",name:"Kitchen: location",description:"Everything in the fridge, freezer or pantry, with amounts you can change."},{type:"kitchen-scan-card",name:"Kitchen: scan",description:"Scan a barcode to add food or to use it up."}])p9.has(V.type)||y2.customCards.push({...V,preview:!0});
+/*! Bundled license information:
+
+@lit/reactive-element/css-tag.js:
+  (**
+   * @license
+   * Copyright 2019 Google LLC
+   * SPDX-License-Identifier: BSD-3-Clause
+   *)
+
+@lit/reactive-element/reactive-element.js:
+lit-html/lit-html.js:
+lit-element/lit-element.js:
+@lit/reactive-element/decorators/custom-element.js:
+@lit/reactive-element/decorators/property.js:
+@lit/reactive-element/decorators/state.js:
+@lit/reactive-element/decorators/event-options.js:
+@lit/reactive-element/decorators/base.js:
+@lit/reactive-element/decorators/query.js:
+@lit/reactive-element/decorators/query-all.js:
+@lit/reactive-element/decorators/query-async.js:
+@lit/reactive-element/decorators/query-assigned-nodes.js:
+lit-html/directive.js:
+lit-html/directives/repeat.js:
+  (**
+   * @license
+   * Copyright 2017 Google LLC
+   * SPDX-License-Identifier: BSD-3-Clause
+   *)
+
+lit-html/is-server.js:
+  (**
+   * @license
+   * Copyright 2022 Google LLC
+   * SPDX-License-Identifier: BSD-3-Clause
+   *)
+
+@lit/reactive-element/decorators/query-assigned-elements.js:
+  (**
+   * @license
+   * Copyright 2021 Google LLC
+   * SPDX-License-Identifier: BSD-3-Clause
+   *)
+
+lit-html/static.js:
+lit-html/directive-helpers.js:
+  (**
+   * @license
+   * Copyright 2020 Google LLC
+   * SPDX-License-Identifier: BSD-3-Clause
+   *)
+*/
