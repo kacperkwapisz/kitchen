@@ -148,8 +148,9 @@ export class KitchenAddFlow extends LitElement {
       add
         ? {
             title: "Scan to add",
+            // No alternative button: the app draws it over the camera square on
+            // short screens. The panel header has Add without barcode.
             description: "Point the camera at the barcode on the package.",
-            alternative: "Add without barcode",
           }
         : {
             title: "Scan to use",

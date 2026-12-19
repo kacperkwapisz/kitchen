@@ -8,6 +8,7 @@ import {
   mdiFridgeOutline,
   mdiHistory,
   mdiMagnify,
+  mdiPlus,
 } from "@mdi/js";
 import { quickUse } from "../actions";
 import { groupRow, rowStyles } from "../components/row";
@@ -79,6 +80,10 @@ export class KitchenPanel extends LitElement {
     this.flow.start({ mode, location: this.tab === "all" ? undefined : this.tab });
   }
 
+  private addManually() {
+    this.flow.start({ manual: true, location: this.tab === "all" ? undefined : this.tab });
+  }
+
   private openGroup = (group: PackageGroup) => this.sheet.show(group);
   private quickUse = (group: PackageGroup) => quickUse(this.hass!, group);
 
@@ -120,6 +125,9 @@ export class KitchenPanel extends LitElement {
                   ${icon(mdiBarcodeScan)} Scan to add
                 </button>
               </div>`
+            : nothing}
+          ${scanning
+            ? iconButton(mdiPlus, "Add without barcode", () => this.addManually())
             : nothing}
           ${history ? nothing : iconButton(mdiHistory, "History", () => this.go("/history"))}
         </div>
