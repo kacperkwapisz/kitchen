@@ -83,7 +83,9 @@ export const addPackages = (
 export const updateProduct = (
   hass: HomeAssistant,
   productId: string,
-  changes: Partial<Pick<Product, "name" | "image_url" | "category" | "unit">>,
+  changes: Partial<
+    Pick<Product, "name" | "barcode" | "image_url" | "category" | "unit" | "package_quantity">
+  >,
 ) => ws<{ product: Product }>(hass, { type: "kitchen/update_product", product_id: productId, ...changes });
 
 /** Store a photo (JPEG `data:` URL) as the product's image. */

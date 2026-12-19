@@ -168,7 +168,12 @@ export class KitchenPanel extends LitElement {
           </div>`
         : nothing}
       <kitchen-add-flow .hass=${this.hass}></kitchen-add-flow>
-      <kitchen-package-sheet .hass=${this.hass} .warningDays=${DEFAULT_WARNING_DAYS}></kitchen-package-sheet>
+      <kitchen-package-sheet
+        .hass=${this.hass}
+        .warningDays=${DEFAULT_WARNING_DAYS}
+        @kitchen-edit-product=${(ev: CustomEvent<{ productId: string }>) =>
+          this.productSheet.show(ev.detail.productId)}
+      ></kitchen-package-sheet>
       <kitchen-product-sheet .hass=${this.hass}></kitchen-product-sheet>
     </div>`;
   }

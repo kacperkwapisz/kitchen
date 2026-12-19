@@ -13,6 +13,8 @@ export interface Product {
   image_origin?: string | null;
   category: string | null;
   unit: string;
+  /** How much one package usually holds (10 for eggs); null means one. */
+  package_quantity?: number | null;
   shelf_life_days: Partial<Record<Location, number>>;
   source: string;
 }

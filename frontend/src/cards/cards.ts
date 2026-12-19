@@ -10,6 +10,8 @@ import { groupRow, rowStyles } from "../components/row";
 import "../flows/add-flow";
 import type { KitchenAddFlow } from "../flows/add-flow";
 import "../flows/package-sheet";
+import "../flows/product-sheet";
+import type { KitchenProductSheet } from "../flows/product-sheet";
 import type { KitchenPackageSheet } from "../flows/package-sheet";
 import { DEFAULT_WARNING_DAYS, daysLeft, formatNumber, isPieces, locationName, quantityText } from "../format";
 import { groupPackages, type PackageGroup } from "../group";
@@ -245,7 +247,14 @@ export class KitchenExpiringCard extends KitchenCard<ExpiringConfig> {
             ),
         title,
       )}
-      <kitchen-package-sheet .hass=${this.hass}></kitchen-package-sheet>`;
+      <kitchen-package-sheet
+        .hass=${this.hass}
+        @kitchen-edit-product=${(ev: CustomEvent<{ productId: string }>) =>
+          (this.renderRoot.querySelector("kitchen-product-sheet") as KitchenProductSheet).show(
+            ev.detail.productId,
+          )}
+      ></kitchen-package-sheet>
+      <kitchen-product-sheet .hass=${this.hass}></kitchen-product-sheet>`;
   }
 }
 
@@ -331,7 +340,14 @@ export class KitchenLocationCard extends KitchenCard<LocationConfig> {
           : this.renderState(`The ${location} is empty.`),
         title,
       )}
-      <kitchen-package-sheet .hass=${this.hass}></kitchen-package-sheet>`;
+      <kitchen-package-sheet
+        .hass=${this.hass}
+        @kitchen-edit-product=${(ev: CustomEvent<{ productId: string }>) =>
+          (this.renderRoot.querySelector("kitchen-product-sheet") as KitchenProductSheet).show(
+            ev.detail.productId,
+          )}
+      ></kitchen-package-sheet>
+      <kitchen-product-sheet .hass=${this.hass}></kitchen-product-sheet>`;
   }
 
   static override styles = [

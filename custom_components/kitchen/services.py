@@ -48,7 +48,7 @@ ADD_ITEM_SCHEMA = probatio.All(
                 cv.string, str.strip, probatio.Length(min=1)
             ),
             probatio.Optional(ATTR_LOCATION, default=str(Location.FRIDGE)): LOCATION,
-            probatio.Optional(ATTR_QUANTITY, default=1.0): POSITIVE,
+            probatio.Optional(ATTR_QUANTITY): POSITIVE,
             probatio.Optional(ATTR_COUNT, default=1): probatio.All(
                 probatio.Coerce(int), probatio.Range(min=1, max=100)
             ),
@@ -149,7 +149,7 @@ async def _async_add_item(call: ServiceCall) -> ServiceResponse:
         location=data[ATTR_LOCATION],
         product_id=product_id,
         product=product,
-        quantity=data[ATTR_QUANTITY],
+        quantity=data.get(ATTR_QUANTITY),
         count=data[ATTR_COUNT],
         expires=data.get(ATTR_EXPIRES),
         user_id=call.context.user_id,

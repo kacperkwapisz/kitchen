@@ -411,7 +411,7 @@ class KitchenManager:
         location: Location,
         product_id: str | None = None,
         product: dict[str, Any] | None = None,
-        quantity: float = 1.0,
+        quantity: float | None = None,
         count: int = 1,
         expires: date | None | Any = None,
         opened: date | None = None,
@@ -421,7 +421,8 @@ class KitchenManager:
         """Add `count` identical packages of a product.
 
         With `suggest`, a missing date is filled in from the suggestion; such a date
-        doesn't teach Kitchen the product's shelf life.
+        doesn't teach Kitchen the product's shelf life. A given quantity becomes the
+        product's usual package quantity; without one, the usual quantity is used.
         """
         if count < 1:
             raise ValueError("count must be at least 1")
@@ -431,6 +432,10 @@ class KitchenManager:
             found = self._product_for(product)
         else:
             raise ValueError("product_id or product is required")
+        if quantity is None:
+            quantity = found.package_quantity or 1.0
+        else:
+            found.package_quantity = None if quantity == 1 else quantity
         learn = True
         if expires is None and suggest:
             suggested = self.suggest_expiry(found, location)["expires"]
@@ -468,7 +473,9 @@ class KitchenManager:
 
     @callback
     def async_update_product(self, product_id: str, **changes: Any) -> Product:
-        """Change a product's name, image, category or unit."""
+        """Change a product's details, such as ones a lookup got wrong."""
+        if changes.get("barcode"):
+            changes["barcode"] = clean_barcode(changes["barcode"])
         old_image = self.inventory.get_product(product_id).image_url
         product = self.inventory.update_product(product_id, **changes)
         self._async_changed()

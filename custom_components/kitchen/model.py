@@ -96,6 +96,9 @@ class Product:
     image_origin: str | None = None
     category: str | None = None
     unit: str = "pcs"
+    # How much one package usually holds (10 for a carton of eggs), learned from
+    # the last time the household set it. None means one.
+    package_quantity: float | None = None
     shelf_life_days: dict[Location, int] = field(default_factory=dict)
     source: ProductSource = ProductSource.MANUAL
 
@@ -109,6 +112,7 @@ class Product:
             "image_origin": self.image_origin,
             "category": self.category,
             "unit": self.unit,
+            "package_quantity": self.package_quantity,
             "shelf_life_days": {str(k): v for k, v in self.shelf_life_days.items()},
             "source": str(self.source),
         }
@@ -124,6 +128,7 @@ class Product:
             image_origin=data.get("image_origin"),
             category=data.get("category"),
             unit=data.get("unit", "pcs"),
+            package_quantity=data.get("package_quantity"),
             shelf_life_days={
                 Location(k): int(v) for k, v in data.get("shelf_life_days", {}).items()
             },
@@ -288,10 +293,12 @@ class Inventory:
         product_id: str,
         *,
         name: str = KEEP,
+        barcode: str | None = KEEP,
         image_url: str | None = KEEP,
         image_origin: str | None = KEEP,
         category: str | None = KEEP,
         unit: str = KEEP,
+        package_quantity: float | None = KEEP,
     ) -> Product:
         """Change a product's details. Fields left at KEEP stay as they are.
 
@@ -302,6 +309,12 @@ class Inventory:
             if not name.strip():
                 raise ValueError("name must not be empty")
             product.name = name.strip()
+        if barcode is not KEEP:
+            barcode = barcode.strip() if barcode else None
+            other = self.get_product_by_barcode(barcode) if barcode else None
+            if other is not None and other.id != product_id:
+                raise ValueError(f"{other.name} already has barcode {barcode}")
+            product.barcode = barcode
         if image_url is not KEEP:
             product.image_url = image_url
             product.image_origin = None if image_origin is KEEP else image_origin
@@ -309,6 +322,10 @@ class Inventory:
             product.category = category
         if unit is not KEEP:
             product.unit = unit
+        if package_quantity is not KEEP:
+            product.package_quantity = (
+                None if package_quantity in (None, 1) else package_quantity
+            )
         return product
 
     def remove_product(self, product_id: str) -> Product:

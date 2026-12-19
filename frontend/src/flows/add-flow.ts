@@ -78,6 +78,9 @@ interface Draft {
   detail?: string;
   location: Location;
   count: number;
+  /** Pieces in one package; shown once asked for, or when the product has a usual one. */
+  pieces: number;
+  showPieces: boolean;
   choice: ExpiryChoice;
   picked?: string;
   photo?: { expires: string; confidence: number };
@@ -206,6 +209,8 @@ export class KitchenAddFlow extends LitElement {
       name: "",
       location: this.defaultLocation ?? lastLocation(),
       count: 1,
+      pieces: 1,
+      showPieces: false,
       choice: "none",
     };
   }
@@ -251,6 +256,8 @@ export class KitchenAddFlow extends LitElement {
         lookup,
         productId: known?.id,
         originalName: known?.name,
+        pieces: known?.package_quantity ?? 1,
+        showPieces: Boolean(known?.package_quantity && isPieces(known)),
         name: known?.name ?? suggestion?.name ?? "",
         imageUrl: known?.image_url ?? suggestion?.image_url ?? undefined,
         category: known?.category ?? suggestion?.category ?? undefined,
@@ -500,6 +507,8 @@ export class KitchenAddFlow extends LitElement {
             }),
         location: d.location,
         count: d.count,
+        // Sent only when shown, so the product's usual amount applies otherwise.
+        ...(d.showPieces ? { quantity: d.pieces } : {}),
         expires: this.expires(),
       });
       localStorage.setItem(LAST_LOCATION, d.location);
@@ -753,7 +762,29 @@ export class KitchenAddFlow extends LitElement {
             <output aria-live="polite">${d.count}</output>
             ${iconButton(mdiPlus, "One more", () => this.patch({ count: Math.min(99, d.count + 1) }))}
           </div>
+          ${d.showPieces || (d.productId && !isPieces(this.products.get(d.productId)))
+            ? nothing
+            : html`<button type="button" class="link" @click=${() => this.patch({ showPieces: true })}>
+                Pieces per package
+              </button>`}
         </fieldset>
+
+        ${d.showPieces
+          ? html`<fieldset>
+              <legend class="label">Pieces per package</legend>
+              <div class="stepper" role="group" aria-label="Pieces per package">
+                ${iconButton(
+                  mdiMinus,
+                  "One piece less",
+                  () => this.patch({ pieces: Math.max(1, d.pieces - 1) }),
+                  "",
+                  d.pieces <= 1,
+                )}
+                <output aria-live="polite">${d.pieces}</output>
+                ${iconButton(mdiPlus, "One piece more", () => this.patch({ pieces: Math.min(999, d.pieces + 1) }))}
+              </div>
+            </fieldset>`
+          : nothing}
 
         <fieldset>
           <legend class="label">Expires</legend>
@@ -978,6 +1009,17 @@ export class KitchenAddFlow extends LitElement {
       legend {
         padding: 0;
         margin-bottom: var(--kc-space-2);
+      }
+      .link {
+        display: block;
+        margin-top: var(--kc-space-2);
+        padding: var(--kc-space-1) 0;
+        border: none;
+        background: none;
+        color: var(--kc-primary);
+        font: inherit;
+        font-size: var(--kc-font-s);
+        cursor: pointer;
       }
       .stepper {
         display: inline-flex;

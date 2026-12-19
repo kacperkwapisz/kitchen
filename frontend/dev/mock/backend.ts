@@ -187,8 +187,9 @@ export class MockBackend {
           throw new WsError("invalid", "product_id or product is required");
         }
         const location = this.location(msg.location);
-        const quantity = msg.quantity ?? 1;
+        const quantity = msg.quantity ?? product.package_quantity ?? 1;
         if (quantity <= 0) throw new WsError("invalid", "quantity must be positive");
+        if (msg.quantity !== undefined) product.package_quantity = quantity === 1 ? null : quantity;
         const created: Package[] = [];
         for (let i = 0; i < (msg.count ?? 1); i++) {
           const pkg: Package = {
@@ -215,7 +216,7 @@ export class MockBackend {
 
       case "kitchen/update_product": {
         const product = this.product(msg.product_id);
-        for (const key of ["name", "image_url", "category", "unit"] as const) {
+        for (const key of ["name", "barcode", "image_url", "category", "unit", "package_quantity"] as const) {
           if (msg[key] !== undefined) (product as any)[key] = msg[key];
         }
         this.changed();

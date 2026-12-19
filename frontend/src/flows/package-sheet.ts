@@ -95,6 +95,14 @@ export class KitchenPackageSheet extends LitElement {
     return found;
   }
 
+  /** Ask the panel to open the product's sheet, for fixing what a lookup got wrong. */
+  private editProduct(productId: string) {
+    this.open = false;
+    this.dispatchEvent(
+      new CustomEvent("kitchen-edit-product", { detail: { productId }, bubbles: true, composed: true }),
+    );
+  }
+
   private async onPhoto(file: File) {
     const product = this.group?.product;
     if (!product || !this.hass || this.savingPhoto) return;
@@ -377,6 +385,12 @@ export class KitchenPackageSheet extends LitElement {
           : html`<p class="value">${quantity}</p>`}
       </section>
 
+      ${product
+        ? html`<button type="button" class="btn neutral edit-product" @click=${() => this.editProduct(product.id)}>
+            Edit product details
+          </button>`
+        : nothing}
+
       <p class="provenance">
         Added ${addedBy ? `by ${addedBy} ` : ""}${pastDayText(hass, pkg.added_at.slice(0, 10))}${product?.barcode
           ? html`<br />Barcode <span class="mono">${product.barcode}</span>`
@@ -504,6 +518,9 @@ export class KitchenPackageSheet extends LitElement {
         cursor: pointer;
         -webkit-appearance: none;
         appearance: none;
+      }
+      .edit-product {
+        margin-top: var(--kc-space-6);
       }
       .provenance {
         margin: var(--kc-space-6) 0 0;

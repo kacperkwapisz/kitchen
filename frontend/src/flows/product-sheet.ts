@@ -15,6 +15,48 @@ import { shared, tokens } from "../styles";
 import type { HomeAssistant, Product } from "../types";
 import { LOCATIONS } from "../types";
 
+const CATEGORIES: [string, string][] = [
+  ["dairy", "Dairy"],
+  ["cheese", "Cheese"],
+  ["meat", "Meat"],
+  ["fish", "Fish"],
+  ["eggs", "Eggs"],
+  ["vegetables", "Vegetables"],
+  ["fruit", "Fruit"],
+  ["bread", "Bread"],
+  ["leftovers", "Leftovers"],
+  ["ready_meals", "Ready meals"],
+  ["drinks", "Drinks"],
+  ["frozen", "Frozen food"],
+  ["sweets", "Sweets"],
+  ["sauces", "Sauces"],
+  ["pantry", "Pantry staples"],
+];
+
+const UNITS: [string, string][] = [
+  ["pcs", "Pieces"],
+  ["g", "Grams"],
+  ["kg", "Kilograms"],
+  ["ml", "Millilitres"],
+  ["l", "Litres"],
+];
+
+interface Details {
+  name: string;
+  barcode: string;
+  category: string;
+  unit: string;
+  packageQuantity: string;
+}
+
+const detailsOf = (product?: Product): Details => ({
+  name: product?.name ?? "",
+  barcode: product?.barcode ?? "",
+  category: product?.category ?? "",
+  unit: product?.unit ?? "pcs",
+  packageQuantity: product?.package_quantity ? String(product.package_quantity) : "1",
+});
+
 const SOURCES: Record<string, string> = {
   open_food_facts: "Found in Open Food Facts",
   upcitemdb: "Found in UPCitemdb",
@@ -33,8 +75,8 @@ export class KitchenProductSheet extends LitElement {
 
   @state() private open = false;
   @state() private productId?: string;
-  @state() private name = "";
-  @state() private busy?: "name" | "photo" | "delete";
+  @state() private details: Details = detailsOf();
+  @state() private busy?: "details" | "photo" | "delete";
   @state() private confirmDelete = false;
   @state() private error?: string;
 
@@ -45,7 +87,7 @@ export class KitchenProductSheet extends LitElement {
   show(productId: string) {
     const product = this.inventory.state.products.get(productId);
     this.productId = productId;
-    this.name = product?.name ?? "";
+    this.details = detailsOf(product);
     this.confirmDelete = false;
     this.error = undefined;
     this.open = true;
@@ -55,22 +97,50 @@ export class KitchenProductSheet extends LitElement {
     return this.productId ? this.inventory.state.products.get(this.productId) : undefined;
   }
 
-  private async saveName(ev: Event) {
+  /** The fields that differ from the product, as update_product wants them. */
+  private changes(product: Product) {
+    const d = this.details;
+    const quantity = Number(d.packageQuantity.replace(",", "."));
+    const changes: Parameters<typeof updateProduct>[2] = {};
+    if (d.name.trim() !== product.name) changes.name = d.name.trim();
+    if ((d.barcode.trim() || null) !== product.barcode) changes.barcode = d.barcode.trim() || null;
+    if ((d.category || null) !== product.category) changes.category = d.category || null;
+    if (d.unit !== product.unit) changes.unit = d.unit;
+    if (quantity > 0 && (quantity === 1 ? null : quantity) !== (product.package_quantity ?? null)) {
+      changes.package_quantity = quantity === 1 ? null : quantity;
+    }
+    return changes;
+  }
+
+  private async saveDetails(ev: Event) {
     ev.preventDefault();
     const product = this.product;
-    const name = this.name.trim();
-    if (!product || !this.hass || this.busy || !name || name === product.name) return;
-    this.busy = "name";
+    if (!product || !this.hass || this.busy) return;
+    if (!this.details.name.trim()) {
+      this.error = "Give it a name first.";
+      return;
+    }
+    const changes = this.changes(product);
+    if (!Object.keys(changes).length) return;
+    this.busy = "details";
     this.error = undefined;
     try {
-      await updateProduct(this.hass, product.id, { name });
+      const { product: saved } = await updateProduct(this.hass, product.id, changes);
+      this.details = detailsOf(saved);
       haptic("success");
-      toast({ message: `Renamed to ${name}` });
-    } catch {
-      this.error = "Couldn't rename it. Try again.";
+      toast({ message: `Saved ${saved.name}` });
+    } catch (err) {
+      this.error =
+        errorCode(err) === "invalid" && changes.barcode
+          ? "Another product already has this barcode."
+          : "Couldn't save the changes. Try again.";
     } finally {
       this.busy = undefined;
     }
+  }
+
+  private setDetail(key: keyof Details, ev: Event) {
+    this.details = { ...this.details, [key]: (ev.target as HTMLInputElement | HTMLSelectElement).value };
   }
 
   private async onPhoto(file: File) {
@@ -161,26 +231,83 @@ export class KitchenProductSheet extends LitElement {
         </div>
       </div>
 
-      <form class="rename" @submit=${this.saveName}>
-        <label for="product-name" class="label">Name</label>
-        <div class="rename-row">
+      <form class="details" @submit=${this.saveDetails}>
+        <div class="field">
+          <label for="product-name" class="label">Name</label>
           <input
             id="product-name"
             class="input"
             autocomplete="off"
             autocapitalize="sentences"
-            enterkeyhint="done"
-            .value=${this.name}
-            @input=${(ev: Event) => (this.name = (ev.target as HTMLInputElement).value)}
+            .value=${this.details.name}
+            @input=${(ev: Event) => this.setDetail("name", ev)}
           />
-          <button
-            type="submit"
-            class="btn tonal"
-            ?disabled=${Boolean(this.busy) || !this.name.trim() || this.name.trim() === product.name}
-          >
-            Save
-          </button>
         </div>
+        <div class="field">
+          <label for="product-barcode" class="label">Barcode</label>
+          <input
+            id="product-barcode"
+            class="input mono"
+            inputmode="numeric"
+            autocomplete="off"
+            .value=${this.details.barcode}
+            @input=${(ev: Event) => this.setDetail("barcode", ev)}
+          />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="product-category" class="label">Kind of food</label>
+            <select
+              id="product-category"
+              class="input"
+              .value=${this.details.category}
+              @change=${(ev: Event) => this.setDetail("category", ev)}
+            >
+              <option value="">Not set</option>
+              ${CATEGORIES.map(
+                ([value, label]) =>
+                  html`<option value=${value} ?selected=${this.details.category === value}>${label}</option>`,
+              )}
+              ${this.details.category && !CATEGORIES.some(([v]) => v === this.details.category)
+                ? html`<option value=${this.details.category} selected>${this.details.category}</option>`
+                : nothing}
+            </select>
+          </div>
+          <div class="field">
+            <label for="product-unit" class="label">Counted in</label>
+            <select
+              id="product-unit"
+              class="input"
+              .value=${this.details.unit}
+              @change=${(ev: Event) => this.setDetail("unit", ev)}
+            >
+              ${UNITS.map(
+                ([value, label]) =>
+                  html`<option value=${value} ?selected=${this.details.unit === value}>${label}</option>`,
+              )}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="product-quantity" class="label">
+            ${this.details.unit === "pcs" ? "Pieces per package" : `Amount per package (${this.details.unit})`}
+          </label>
+          <input
+            id="product-quantity"
+            class="input"
+            inputmode="decimal"
+            autocomplete="off"
+            .value=${this.details.packageQuantity}
+            @input=${(ev: Event) => this.setDetail("packageQuantity", ev)}
+          />
+        </div>
+        <button
+          type="submit"
+          class="btn tonal"
+          ?disabled=${Boolean(this.busy) || !Object.keys(this.changes(product)).length}
+        >
+          Save changes
+        </button>
       </form>
 
       ${this.error
@@ -206,9 +333,7 @@ export class KitchenProductSheet extends LitElement {
       </section>
 
       <p class="provenance">
-        ${SOURCES[product.source] ?? "Added by hand"}${product.barcode
-          ? html`<br />Barcode <span class="mono">${product.barcode}</span>`
-          : nothing}
+        ${SOURCES[product.source] ?? "Added by hand"}
         ${learned.map(
           (l) =>
             html`<br />Keeps about ${formatNumber(this.hass, product.shelf_life_days[l]!)} days in
@@ -253,8 +378,22 @@ export class KitchenProductSheet extends LitElement {
         font-size: var(--kc-font-s);
         cursor: pointer;
       }
-      .rename {
+      .details {
         margin-top: var(--kc-space-6);
+        display: grid;
+        gap: var(--kc-space-4);
+        justify-items: stretch;
+      }
+      .details > .btn {
+        justify-self: start;
+      }
+      .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--kc-space-3);
+      }
+      .field {
+        min-width: 0;
       }
       .label {
         display: block;
@@ -262,13 +401,8 @@ export class KitchenProductSheet extends LitElement {
         font-size: var(--kc-font-s);
         color: var(--kc-text-2);
       }
-      .rename-row {
-        display: flex;
-        gap: var(--kc-space-3);
-      }
-      .rename-row .input {
-        flex: 1;
-        min-width: 0;
+      select.input {
+        width: 100%;
       }
       .danger-zone {
         margin-top: var(--kc-space-6);

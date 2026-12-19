@@ -397,3 +397,75 @@ async def test_not_loaded(
     client = Client(await hass_ws_client(hass))
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert await client.error("inventory") == "not_loaded"
+
+
+async def test_add_remembers_package_quantity(
+    client: Client, manager: KitchenManager
+) -> None:
+    """The last quantity set for a product is used when none is given."""
+    first = await client.result(
+        "add", product={"name": "Eggs"}, location="fridge", quantity=10
+    )
+    product_id = first["product"]["id"]
+    assert first["product"]["package_quantity"] == 10
+    assert first["packages"][0]["quantity"] == 10
+
+    again = await client.result("add", product_id=product_id, location="fridge")
+    assert again["packages"][0]["quantity"] == 10
+
+    # Setting it back to one forgets the usual quantity.
+    one = await client.result(
+        "add", product_id=product_id, location="fridge", quantity=1
+    )
+    assert one["product"]["package_quantity"] is None
+    later = await client.result("add", product_id=product_id, location="fridge")
+    assert later["packages"][0]["quantity"] == 1
+
+
+async def test_update_product_fixes_lookup_details(
+    client: Client, manager: KitchenManager
+) -> None:
+    """Every detail a lookup filled in can be corrected."""
+    jam = await client.result(
+        "add",
+        product={"name": "Wrong name", "barcode": "5900000000001", "category": "dairy"},
+        location="pantry",
+    )
+    other = await client.result(
+        "add", product={"name": "Honey", "barcode": "5900000000002"}, location="pantry"
+    )
+    product_id = jam["product"]["id"]
+    fixed = await client.result(
+        "update_product",
+        product_id=product_id,
+        name="Strawberry jam",
+        barcode=" 5900000000003 ",
+        category="sauces",
+        unit="g",
+        package_quantity=400,
+    )
+    assert fixed["product"] | {"id": None, "shelf_life_days": None} == {
+        "id": None,
+        "name": "Strawberry jam",
+        "barcode": "5900000000003",
+        "image_url": None,
+        "image_origin": None,
+        "category": "sauces",
+        "unit": "g",
+        "package_quantity": 400,
+        "shelf_life_days": None,
+        "source": "manual",
+    }
+    assert (
+        await client.error(
+            "update_product",
+            product_id=product_id,
+            barcode=other["product"]["barcode"],
+        )
+        == "invalid"
+    )
+    cleared = await client.result(
+        "update_product", product_id=product_id, barcode=None, package_quantity=None
+    )
+    assert cleared["product"]["barcode"] is None
+    assert cleared["product"]["package_quantity"] is None

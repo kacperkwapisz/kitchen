@@ -267,7 +267,7 @@ PRODUCT_SCHEMA = probatio.Schema(
         probatio.Optional("product_id"): cv.string,
         probatio.Optional("product"): PRODUCT_SCHEMA,
         probatio.Required("location"): LOCATION,
-        probatio.Optional("quantity", default=1.0): POSITIVE,
+        probatio.Optional("quantity"): POSITIVE,
         probatio.Optional("count", default=1): probatio.All(
             int, probatio.Range(min=1, max=100)
         ),
@@ -289,7 +289,7 @@ def ws_add(
         location=msg["location"],
         product_id=msg.get("product_id"),
         product=msg.get("product"),
-        quantity=msg["quantity"],
+        quantity=msg.get("quantity"),
         count=msg["count"],
         expires=msg.get("expires"),
         opened=msg.get("opened"),
@@ -306,9 +306,11 @@ def ws_add(
         probatio.Required("type"): "kitchen/update_product",
         probatio.Required("product_id"): cv.string,
         probatio.Optional("name"): probatio.All(cv.string, probatio.Length(min=1)),
+        probatio.Optional("barcode"): probatio.Any(None, cv.string),
         probatio.Optional("image_url"): probatio.Any(None, cv.string),
         probatio.Optional("category"): probatio.Any(None, cv.string),
         probatio.Optional("unit"): probatio.All(cv.string, probatio.Length(min=1)),
+        probatio.Optional("package_quantity"): probatio.Any(None, POSITIVE),
     }
 )
 @kitchen_command
@@ -320,7 +322,16 @@ def ws_update_product(
 ) -> None:
     """Change a product's details."""
     changes = {
-        key: msg[key] for key in ("name", "image_url", "category", "unit") if key in msg
+        key: msg[key]
+        for key in (
+            "name",
+            "barcode",
+            "image_url",
+            "category",
+            "unit",
+            "package_quantity",
+        )
+        if key in msg
     }
     product = manager.async_update_product(msg["product_id"], **changes)
     connection.send_result(msg["id"], {"product": product.to_dict()})
