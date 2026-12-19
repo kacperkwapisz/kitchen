@@ -31,3 +31,6 @@ expiry date for each package.
 - A daily notification when food is about to expire.
 - Used-up products go onto Home Assistant's shopping list.
 - Dashboard cards for food expiring soon, one place, and scanning.
+- Sheets, lists and the camera move like Home Assistant's own: sheets follow the finger and
+  can be caught mid-way, rows glide to their new places, and reduced motion swaps slides for
+  fades.
