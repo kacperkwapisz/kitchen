@@ -33,7 +33,7 @@ What a package is. Shared by every package of the same product.
 | `image_url` | From Open Food Facts or a photo |
 | `category` | Dairy, meat, vegetables, … |
 | `shelf_life_days` | Per location; learned from the last date the household entered |
-| `source` | `manual`, `open_food_facts`, `ai` |
+| `source` | `manual`, `open_food_facts`, `upcitemdb`, `ai` |
 
 ### Package
 

@@ -1,23 +1,25 @@
 rules:
   # Bronze
-  action-setup: todo
+  action-setup: done
   appropriate-polling:
     status: exempt
     comment: Kitchen does not poll; it stores data locally and pushes updates.
   brands: todo
-  common-modules: todo
+  common-modules: done
   config-flow-test-coverage: done
   config-flow: done
-  dependency-transparency: todo
+  dependency-transparency:
+    status: done
+    comment: No requirements. The barcode lookup (lookup.py) is meant to move to a PyPI library.
   docs-actions: todo
   docs-conditions: todo
   docs-high-level-description: todo
   docs-installation-instructions: todo
   docs-removal-instructions: todo
   docs-triggers: todo
-  entity-event-setup: todo
-  entity-unique-id: todo
-  has-entity-name: todo
+  entity-event-setup: done
+  entity-unique-id: done
+  has-entity-name: done
   runtime-data: done
   test-before-configure:
     status: exempt
@@ -28,21 +30,27 @@ rules:
   unique-config-entry: done
 
   # Silver
-  action-exceptions: todo
+  action-exceptions: done
   config-entry-unloading: done
   docs-configuration-parameters: todo
-  docs-installation-parameters: todo
-  entity-unavailable: todo
+  docs-installation-parameters:
+    status: exempt
+    comment: Adding Kitchen asks for nothing; everything is in the options.
+  entity-unavailable:
+    status: exempt
+    comment: The entities show local data, which is always available.
   integration-owner: done
-  log-when-unavailable: todo
-  parallel-updates: todo
+  log-when-unavailable:
+    status: exempt
+    comment: Nothing becomes unavailable; failed product lookups are reported to the caller.
+  parallel-updates: done
   reauthentication-flow:
     status: exempt
     comment: Kitchen has no authentication.
-  test-coverage: todo
+  test-coverage: done
 
   # Gold
-  devices: todo
+  devices: done
   diagnostics: todo
   discovery-update-info:
     status: exempt
@@ -53,22 +61,38 @@ rules:
   docs-data-update: todo
   docs-examples: todo
   docs-known-limitations: todo
-  docs-supported-devices: todo
+  docs-supported-devices:
+    status: exempt
+    comment: Kitchen is a service, not a device integration.
   docs-supported-functions: todo
   docs-troubleshooting: todo
   docs-use-cases: todo
-  dynamic-devices: todo
-  entity-category: todo
-  entity-device-class: todo
-  entity-disabled-by-default: todo
-  entity-translations: todo
-  exception-translations: todo
-  icon-translations: todo
-  reconfiguration-flow: todo
+  dynamic-devices:
+    status: exempt
+    comment: Kitchen has a single service device.
+  entity-category:
+    status: done
+    comment: Every entity shows primary data; none are configuration or diagnostic.
+  entity-device-class:
+    status: exempt
+    comment: The sensors count packages; no sensor device class fits.
+  entity-disabled-by-default:
+    status: exempt
+    comment: Every entity is a primary view of the inventory.
+  entity-translations: done
+  exception-translations:
+    status: todo
+    comment: Action and to-do errors are translated; WebSocket error messages are English.
+  icon-translations: done
+  reconfiguration-flow:
+    status: exempt
+    comment: Adding Kitchen asks for nothing; everything is in the options.
   repair-issues: todo
-  stale-devices: todo
+  stale-devices:
+    status: exempt
+    comment: Kitchen has a single service device.
 
   # Platinum
-  async-dependency: todo
-  inject-websession: todo
+  async-dependency: done
+  inject-websession: done
   strict-typing: todo

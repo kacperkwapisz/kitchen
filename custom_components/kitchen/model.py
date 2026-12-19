@@ -26,6 +26,7 @@ class ProductSource(StrEnum):
 
     MANUAL = "manual"
     OPEN_FOOD_FACTS = "open_food_facts"
+    UPCITEMDB = "upcitemdb"
     AI = "ai"
 
 
@@ -58,6 +59,17 @@ class UnknownEventError(KitchenError):
 
 class UndoConflictError(KitchenError):
     """The package changed after the event, or the event was already undone."""
+
+
+class _Keep:
+    """Marker for "leave this field as it is"."""
+
+    def __repr__(self) -> str:
+        return "KEEP"
+
+
+KEEP: Any = _Keep()
+"""Pass as a field value to leave the field unchanged (None clears it)."""
 
 
 def _new_id() -> str:
@@ -200,6 +212,34 @@ def _expiry_sort_key(package: Package) -> tuple[bool, date, datetime]:
     return (package.expires is None, package.expires or date.max, package.added_at)
 
 
+@dataclass(slots=True, frozen=True)
+class Row:
+    """The packages of one product with the same expiry date in one location.
+
+    To-do lists and the calendar show one row per product, location and date.
+    """
+
+    product: Product
+    location: Location
+    expires: date | None
+    packages: tuple[Package, ...]
+
+    @property
+    def uid(self) -> str:
+        """A stable id for the row, built from what groups it."""
+        return row_uid(self.location, self.product.id, self.expires)
+
+    @property
+    def count(self) -> int:
+        """How many packages the row holds."""
+        return len(self.packages)
+
+
+def row_uid(location: Location, product_id: str, expires: date | None) -> str:
+    """Return the id of the row for a location, product and expiry date."""
+    return f"{location}:{product_id}:{expires.isoformat() if expires else 'none'}"
+
+
 class Inventory:
     """All products, packages and history of one household."""
 
@@ -226,6 +266,37 @@ class Inventory:
     def get_product_by_barcode(self, barcode: str) -> Product | None:
         """Return the product with this barcode, if any."""
         return next((p for p in self._products.values() if p.barcode == barcode), None)
+
+    def find_product_by_name(self, name: str) -> Product | None:
+        """Return a product whose name matches, ignoring case and outer spaces."""
+        wanted = name.strip().casefold()
+        return next(
+            (p for p in self._products.values() if p.name.strip().casefold() == wanted),
+            None,
+        )
+
+    def update_product(
+        self,
+        product_id: str,
+        *,
+        name: str = KEEP,
+        image_url: str | None = KEEP,
+        category: str | None = KEEP,
+        unit: str = KEEP,
+    ) -> Product:
+        """Change a product's details. Fields left at KEEP stay as they are."""
+        product = self.get_product(product_id)
+        if name is not KEEP:
+            if not name.strip():
+                raise ValueError("name must not be empty")
+            product.name = name.strip()
+        if image_url is not KEEP:
+            product.image_url = image_url
+        if category is not KEEP:
+            product.category = category
+        if unit is not KEEP:
+            product.unit = unit
+        return product
 
     @property
     def products(self) -> list[Product]:
@@ -259,6 +330,45 @@ class Inventory:
         )
         return sorted(found, key=_expiry_sort_key)
 
+    def packages_of_product(
+        self, product_id: str, location: Location | None = None
+    ) -> list[Package]:
+        """Return a product's packages, soonest expiry first."""
+        return [p for p in self.packages(location) if p.product_id == product_id]
+
+    def rows(self, location: Location | None = None) -> list[Row]:
+        """Group packages by location, product and expiry date.
+
+        Rows come soonest expiry first, undated ones last, then by product name.
+        """
+        groups: dict[tuple[Location, str, date | None], list[Package]] = {}
+        for package in self.packages(location):
+            key = (package.location, package.product_id, package.expires)
+            groups.setdefault(key, []).append(package)
+        rows = [
+            Row(
+                product=self._products[product_id],
+                location=loc,
+                expires=expires,
+                packages=tuple(packages),
+            )
+            for (loc, product_id, expires), packages in groups.items()
+            if product_id in self._products
+        ]
+        rows.sort(
+            key=lambda r: (
+                r.expires is None,
+                r.expires or date.max,
+                r.product.name.casefold(),
+                r.location,
+            )
+        )
+        return rows
+
+    def get_row(self, uid: str) -> Row | None:
+        """Return the row with this id, if it still has packages."""
+        return next((r for r in self.rows() if r.uid == uid), None)
+
     def add_package(
         self,
         product_id: str,
@@ -269,8 +379,14 @@ class Inventory:
         expires: date | None = None,
         opened: date | None = None,
         user_id: str | None = None,
+        today: date | None = None,
+        learn: bool = True,
     ) -> Package:
-        """Add a package and learn the product's shelf life from its date."""
+        """Add a package and learn the product's shelf life from its date.
+
+        `today` is the household's local date (defaults to `now`'s date). Pass
+        `learn=False` when the date is only a suggestion nobody confirmed.
+        """
         product = self.get_product(product_id)
         if quantity <= 0:
             raise ValueError("quantity must be positive")
@@ -284,8 +400,8 @@ class Inventory:
             added_at=now,
         )
         self._packages[package.id] = package
-        if expires is not None:
-            days = (expires - now.date()).days
+        if expires is not None and learn:
+            days = (expires - (today or now.date())).days
             if days >= 0:
                 product.shelf_life_days[location] = days
         self._record(EventType.ADDED, None, package, user_id, now)
@@ -362,19 +478,22 @@ class Inventory:
         package_id: str,
         *,
         now: datetime,
-        expires: date | None = None,
-        quantity: float | None = None,
+        expires: date | None = KEEP,
+        quantity: float = KEEP,
         user_id: str | None = None,
     ) -> Package:
-        """Change a package's expiry date or quantity."""
+        """Change a package's expiry date or quantity.
+
+        Fields left at KEEP stay as they are; `expires=None` removes the date.
+        """
         package = self.get_package(package_id)
-        if quantity is not None and quantity <= 0:
+        if quantity is not KEEP and (quantity is None or quantity <= 0):
             raise ValueError("quantity must be positive")
         before = package.to_dict()
-        if expires is not None:
+        if expires is not KEEP:
             package.expires = expires
-        if quantity is not None:
-            package.quantity = quantity
+        if quantity is not KEEP:
+            package.quantity = float(quantity)
         self._record_dicts(
             EventType.EDITED, package, before, package.to_dict(), user_id, now
         )
@@ -386,6 +505,24 @@ class Inventory:
     def history(self) -> list[HistoryEvent]:
         """All events, oldest first."""
         return list(self._history)
+
+    @property
+    def last_event(self) -> HistoryEvent | None:
+        """The most recent event."""
+        return self._history[-1] if self._history else None
+
+    def history_page(
+        self, limit: int = 50, before: str | None = None
+    ) -> list[HistoryEvent]:
+        """Return up to `limit` events, newest first, older than event `before`."""
+        if limit <= 0:
+            raise ValueError("limit must be positive")
+        end = len(self._history)
+        if before is not None:
+            end = next((i for i, e in enumerate(self._history) if e.id == before), None)
+            if end is None:
+                raise UnknownEventError(before)
+        return list(reversed(self._history[max(0, end - limit) : end]))
 
     def undo(self, event_id: str) -> Package | None:
         """Put the package back the way it was before the event.

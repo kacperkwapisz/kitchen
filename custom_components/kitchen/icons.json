@@ -1,0 +1,45 @@
+{
+  "entity": {
+    "calendar": {
+      "expiry": {
+        "default": "mdi:calendar-clock"
+      }
+    },
+    "sensor": {
+      "items": {
+        "default": "mdi:food-apple"
+      },
+      "expiring_soon": {
+        "default": "mdi:clock-alert-outline"
+      },
+      "expired": {
+        "default": "mdi:food-off"
+      }
+    },
+    "todo": {
+      "fridge": {
+        "default": "mdi:fridge"
+      },
+      "freezer": {
+        "default": "mdi:snowflake"
+      },
+      "pantry": {
+        "default": "mdi:archive-outline"
+      }
+    }
+  },
+  "services": {
+    "add_item": {
+      "service": "mdi:plus-box"
+    },
+    "consume": {
+      "service": "mdi:silverware-fork-knife"
+    },
+    "adjust_stock": {
+      "service": "mdi:counter"
+    },
+    "scan": {
+      "service": "mdi:barcode-scan"
+    }
+  }
+}

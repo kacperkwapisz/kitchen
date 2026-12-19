@@ -1,8 +1,10 @@
 {
   "domain": "kitchen",
   "name": "Kitchen",
+  "after_dependencies": ["frontend", "media_source", "panel_custom"],
   "codeowners": ["@kacperkwapisz"],
   "config_flow": true,
+  "dependencies": ["http", "websocket_api"],
   "documentation": "https://github.com/kacperkwapisz/kitchen",
   "integration_type": "service",
   "iot_class": "local_push",
@@ -10,5 +12,5 @@
   "quality_scale": "bronze",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

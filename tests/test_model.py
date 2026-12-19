@@ -259,3 +259,117 @@ def test_round_trip(inventory: Inventory) -> None:
     assert loaded_package.expires == date(2027, 6, 1)
     assert loaded_package.added_at == NOW
     assert loaded.history[-1].undone
+
+
+def test_rows_group_by_product_date_and_location(
+    inventory: Inventory, skyr: Product
+) -> None:
+    """Packages of one product with the same date share a row."""
+    milk = inventory.add_product(Product(name="Milk"))
+    for _ in range(2):
+        inventory.add_package(
+            skyr.id, Location.FRIDGE, now=NOW, expires=date(2026, 12, 24)
+        )
+    inventory.add_package(skyr.id, Location.FRIDGE, now=NOW, expires=date(2027, 1, 2))
+    inventory.add_package(
+        skyr.id, Location.FREEZER, now=NOW, expires=date(2026, 12, 24)
+    )
+    inventory.add_package(milk.id, Location.FRIDGE, now=NOW, expires=date(2026, 12, 21))
+    inventory.add_package(milk.id, Location.FRIDGE, now=NOW)
+
+    rows = inventory.rows(Location.FRIDGE)
+    assert [(r.product.name, r.expires, r.count) for r in rows] == [
+        ("Milk", date(2026, 12, 21), 1),
+        ("Skyr", date(2026, 12, 24), 2),
+        ("Skyr", date(2027, 1, 2), 1),
+        ("Milk", None, 1),
+    ]
+    assert rows[1].uid == f"fridge:{skyr.id}:2026-12-24"
+    assert rows[3].uid == f"fridge:{milk.id}:none"
+    assert inventory.get_row(rows[1].uid) == rows[1]
+    assert inventory.get_row("fridge:missing:none") is None
+    assert len(inventory.rows()) == 5
+
+
+def test_update_product(inventory: Inventory, skyr: Product) -> None:
+    """Product details change; untouched fields stay."""
+    inventory.update_product(skyr.id, name=" Skyr natural ", category="dairy")
+    assert skyr.name == "Skyr natural"
+    assert skyr.category == "dairy"
+    assert skyr.barcode == "4001234567890"
+    inventory.update_product(skyr.id, image_url=None, unit="g")
+    assert skyr.unit == "g"
+    with pytest.raises(ValueError):
+        inventory.update_product(skyr.id, name="  ")
+    with pytest.raises(UnknownProductError):
+        inventory.update_product("missing", name="x")
+
+
+def test_find_product_by_name(inventory: Inventory, skyr: Product) -> None:
+    """Names match regardless of case and outer spaces."""
+    assert inventory.find_product_by_name("  sKYR ") is skyr
+    assert inventory.find_product_by_name("Milk") is None
+
+
+def test_edit_can_clear_expiry(inventory: Inventory, skyr: Product) -> None:
+    """Passing None removes the date; leaving it out keeps it."""
+    package = inventory.add_package(
+        skyr.id, Location.FRIDGE, now=NOW, expires=date(2027, 1, 1)
+    )
+    inventory.edit(package.id, now=NOW, quantity=2)
+    assert package.expires == date(2027, 1, 1)
+    inventory.edit(package.id, now=NOW, expires=None)
+    assert package.expires is None
+    assert package.quantity == 2
+
+
+def test_suggested_date_does_not_teach(inventory: Inventory, skyr: Product) -> None:
+    """A date nobody confirmed leaves the learned shelf life alone."""
+    inventory.add_package(
+        skyr.id, Location.FRIDGE, now=NOW, expires=date(2027, 1, 1), learn=False
+    )
+    assert skyr.shelf_life_days == {}
+
+
+def test_learning_uses_local_today(inventory: Inventory, skyr: Product) -> None:
+    """Shelf life counts from the household's date, not the UTC date."""
+    late = datetime(2026, 12, 19, 23, 30, tzinfo=UTC)
+    inventory.add_package(
+        skyr.id,
+        Location.FRIDGE,
+        now=late,
+        today=date(2026, 12, 20),
+        expires=date(2026, 12, 30),
+    )
+    assert skyr.shelf_life_days == {Location.FRIDGE: 10}
+
+
+def test_history_page(inventory: Inventory, skyr: Product) -> None:
+    """History pages go newest first and continue before an event."""
+    packages = [
+        inventory.add_package(skyr.id, Location.FRIDGE, now=NOW) for _ in range(5)
+    ]
+    first = inventory.history_page(2)
+    assert [e.package_id for e in first] == [packages[4].id, packages[3].id]
+    second = inventory.history_page(2, before=first[-1].id)
+    assert [e.package_id for e in second] == [packages[2].id, packages[1].id]
+    last = inventory.history_page(10, before=second[-1].id)
+    assert [e.package_id for e in last] == [packages[0].id]
+    assert inventory.last_event is not None
+    assert inventory.last_event.package_id == packages[4].id
+    with pytest.raises(UnknownEventError):
+        inventory.history_page(2, before="missing")
+    with pytest.raises(ValueError):
+        inventory.history_page(0)
+
+
+def test_packages_of_product(inventory: Inventory, skyr: Product) -> None:
+    """A product's packages come soonest first, optionally in one location."""
+    later = inventory.add_package(
+        skyr.id, Location.FRIDGE, now=NOW, expires=date(2027, 1, 3)
+    )
+    sooner = inventory.add_package(
+        skyr.id, Location.PANTRY, now=NOW, expires=date(2026, 12, 20)
+    )
+    assert inventory.packages_of_product(skyr.id) == [sooner, later]
+    assert inventory.packages_of_product(skyr.id, Location.FRIDGE) == [later]
