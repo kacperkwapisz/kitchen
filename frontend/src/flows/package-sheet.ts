@@ -20,7 +20,7 @@ import {
   undoEvent,
 } from "../api";
 import "../components/sheet";
-import { thumb } from "../components/parts";
+import { showDatePicker, thumb } from "../components/parts";
 import { toast } from "../components/toast";
 import {
   addDays,
@@ -44,7 +44,6 @@ import { shared, tokens } from "../styles";
 import type { HomeAssistant, Location, Package } from "../types";
 import { LOCATIONS } from "../types";
 
-const pickerSupported = "showPicker" in HTMLInputElement.prototype;
 
 export class KitchenPackageSheet extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -184,20 +183,18 @@ export class KitchenPackageSheet extends LitElement {
     );
   }
 
+  /** Keyboard and screen readers reach the date through the chip button. */
   private openDatePicker() {
     const input = this.dateInput;
     if (!input) return;
     input.value = this.group?.expires ?? toIsoDate(today());
-    if (pickerSupported) {
-      try {
-        input.showPicker();
-        return;
-      } catch {
-        // Fall through.
-      }
-    }
-    input.focus();
-    input.click();
+    showDatePicker(input);
+  }
+
+  /** Apply a picked date once, whether iOS reports it as change or on blur. */
+  private onDatePicked(ev: Event) {
+    const value = (ev.target as HTMLInputElement).value;
+    if (value && value !== this.group?.expires) this.setExpiry(value);
   }
 
   protected override render() {
@@ -338,10 +335,10 @@ export class KitchenPackageSheet extends LitElement {
               type="date"
               tabindex="-1"
               aria-hidden="true"
-              @change=${(ev: Event) => {
-                const v = (ev.target as HTMLInputElement).value;
-                if (v) this.setExpiry(v);
-              }}
+              .value=${this.group?.expires ?? toIsoDate(today())}
+              @click=${(ev: Event) => showDatePicker(ev.currentTarget as HTMLInputElement)}
+              @change=${this.onDatePicked}
+              @blur=${this.onDatePicked}
             />
           </span>
           ${group.expires
@@ -474,10 +471,16 @@ export class KitchenPackageSheet extends LitElement {
         position: absolute;
         inset: 0;
         width: 100%;
+        height: 100%;
+        margin: 0;
         opacity: 0;
-        pointer-events: none;
         border: none;
         padding: 0;
+        /* 16px stops iOS from zooming when the picker opens. */
+        font-size: 16px;
+        cursor: pointer;
+        -webkit-appearance: none;
+        appearance: none;
       }
       .provenance {
         margin: var(--kc-space-6) 0 0;

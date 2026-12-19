@@ -25,7 +25,7 @@ import {
   updateProduct,
 } from "../api";
 import "../components/sheet";
-import { thumb } from "../components/parts";
+import { showDatePicker, thumb } from "../components/parts";
 import { toast } from "../components/toast";
 import {
   addDays,
@@ -94,7 +94,6 @@ const lastLocation = (): Location => {
   return saved && LOCATIONS.includes(saved) ? saved : "fridge";
 };
 
-const pickerSupported = "showPicker" in HTMLInputElement.prototype;
 
 export class KitchenAddFlow extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistant;
@@ -402,25 +401,26 @@ export class KitchenAddFlow extends LitElement {
     }
   }
 
+  /** Keyboard and screen readers reach the date through the chip button. */
   private openDatePicker() {
     const input = this.dateInput;
     if (!input) return;
     input.value = this.expires() ?? toIsoDate(today());
-    if (pickerSupported) {
-      try {
-        input.showPicker();
-        return;
-      } catch {
-        // Fall through.
-      }
-    }
-    input.focus();
-    input.click();
+    showDatePicker(input);
+  }
+
+  /**
+   * Touch and mouse land on the invisible date input over the chip. iOS opens its
+   * date picker only for a tap on the input itself, so the input takes the tap;
+   * desktop browsers need showPicker() to open it from anywhere on the field.
+   */
+  private onDateInputClick(ev: Event) {
+    showDatePicker(ev.currentTarget as HTMLInputElement);
   }
 
   private onDatePicked(ev: Event) {
     const value = (ev.target as HTMLInputElement).value;
-    if (value) this.patch({ choice: "picked", picked: value });
+    if (value && value !== this.expires()) this.patch({ choice: "picked", picked: value });
   }
 
   private async onPhoto(ev: Event) {
@@ -774,7 +774,10 @@ export class KitchenAddFlow extends LitElement {
                 type="date"
                 tabindex="-1"
                 aria-hidden="true"
+                .value=${expires ?? toIsoDate(today())}
+                @click=${this.onDateInputClick}
                 @change=${this.onDatePicked}
+                @blur=${this.onDatePicked}
               />
             </span>
             <button
@@ -973,10 +976,16 @@ export class KitchenAddFlow extends LitElement {
         position: absolute;
         inset: 0;
         width: 100%;
+        height: 100%;
+        margin: 0;
         opacity: 0;
-        pointer-events: none;
         border: none;
         padding: 0;
+        /* 16px stops iOS from zooming when the picker opens. */
+        font-size: 16px;
+        cursor: pointer;
+        -webkit-appearance: none;
+        appearance: none;
       }
       .expiry-summary {
         display: flex;

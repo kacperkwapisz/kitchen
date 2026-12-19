@@ -60,3 +60,13 @@ export const thumb = (product?: Product, size?: number) =>
         />`
       : icon(productIcon(product))}
   </div>`;
+
+/** Open a date input's picker where the browser allows it from script. */
+export const showDatePicker = (input: HTMLInputElement) => {
+  if (!("showPicker" in HTMLInputElement.prototype)) return;
+  try {
+    input.showPicker();
+  } catch {
+    // iOS already opens its picker for the tap on the input itself.
+  }
+};
