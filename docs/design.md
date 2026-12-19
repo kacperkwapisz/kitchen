@@ -108,6 +108,10 @@ items to it with `todo.add_item` when something is used up or runs low.
 - **Cards**: expiring soon, one location (with quantity controls), quick scan.
 - Lit and TypeScript, laid out like panels in the Home Assistant frontend repository, using
   Home Assistant's `ha-*` elements, theme variables and MDI icons.
+- Icon: `mdi:fridge`, the same glyph everywhere. The sidebar panel uses it as its MDI icon. The
+  brand icon (`custom_components/kitchen/brand/icon.png` and `icon@2x.png`) is that glyph in
+  `#00ABF8` on the full 24-unit grid, the way Home Assistant renders the brand icons of its own
+  helpers, such as Shopping list.
 - Open risk: Home Assistant's `ha-*` elements are not a public API, and some are only loaded once
   a built-in page has used them. Check which ones are safe before building the panel.
 
